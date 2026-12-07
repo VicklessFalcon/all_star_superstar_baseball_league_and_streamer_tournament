@@ -83,6 +83,10 @@
   <div class="rw-card rw-tw"><p class="rw-sub">Before and after two strikes</p>
     <table class="rw-table"><thead><tr><th>Player</th><th>First-pitch balls taken</th><th>Balls taken, 0–1 strikes</th><th>Balls taken, 2 strikes</th><th>Two-strike adjustment</th><th>Contact on strikes swung at</th></tr></thead><tbody data-draw="twoktable"></tbody></table>
   </div>
+  <p class="rw-p">Batting average by count shows what that costs. Through the first strike the league hits about <b data-s="counts" data-w="name=League" data-f="c00" data-t="avg"></b> on the first pitch, <b data-s="counts" data-w="name=League" data-f="c10" data-t="avg"></b> at 1–0 and <b data-s="counts" data-w="name=League" data-f="c21" data-t="avg"></b> at 2–1. Once strike two lands, that drops to <b data-s="counts" data-w="name=League" data-f="c12" data-t="avg"></b> at 1–2 and <b data-s="counts" data-w="name=League" data-f="c22" data-t="avg"></b> at 2–2. Even a full count only gets back to <b data-s="counts" data-w="name=League" data-f="c32" data-t="avg"></b>. Each count is the one the at-bat ended on. Green and red mark at least 30 points above or below the league at that count. Gray cells have fewer than 20 at-bats; hover any cell for its total.</p>
+  <div class="rw-card rw-tw"><p class="rw-sub">Batting average by count (balls–strikes)</p>
+    <table class="rw-table"><thead><tr><th>Player</th><th>0–0</th><th>1–0</th><th>0–1</th><th>1–1</th><th>2–1</th><th>1–2</th><th>2–2</th><th>3–2</th></tr></thead><tbody data-draw="counttable"></tbody></table>
+  </div>
 </section>
 
 <section class="rw-ch" id="contact">
@@ -196,7 +200,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
-window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools'].map((id) => [id, `data/${id}.json`]));
+window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js"></script>
 <script src="assets/recap.js"></script>

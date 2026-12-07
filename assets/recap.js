@@ -290,6 +290,27 @@ dash.draw('fdtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'steals' 
 
 dash.draw('twoktable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct }, { k: 'early_ball_take', f: F.pct }, { k: 'two_k_ball_take', f: F.pct }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct }]));
 
+dash.draw('counttable', (el) => {
+  const r = dash.data('counts'); el.replaceChildren(); if (r.status !== 'ok') return;
+  const keys = ['c00', 'c10', 'c01', 'c11', 'c21', 'c12', 'c22', 'c32'];
+  const lg = r.data.find((d) => d.name === 'League');
+  r.data.forEach((d) => {
+    const tr = document.createElement('tr'); if (d === lg) tr.style.fontWeight = '600';
+    const th = document.createElement('td'); th.textContent = d.name; tr.appendChild(th);
+    keys.forEach((k) => {
+      const td = document.createElement('td'); const v = d[k], n = d['n' + k];
+      td.textContent = v == null ? '—' : F.avg(v); td.title = `${F.int(n)} at-bats`;
+      if (d !== lg && v != null) {
+        if (n < 20) td.style.color = 'var(--color-fg-muted)';
+        else if (v - lg[k] >= 0.03) td.className = 'rw-good';
+        else if (v - lg[k] <= -0.03) td.className = 'rw-bad';
+      }
+      tr.appendChild(td);
+    });
+    el.appendChild(tr);
+  });
+});
+
 dash.draw('startable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'star_swings', f: F.int }, { k: 'star_pg', f: F.d1 }, { k: 'star_miss', f: F.pct }, { k: 'star_foul', f: F.pct }, { k: 'star_fair', f: F.pct }, { k: 'star_good', f: F.pct }, { k: 'star_hit', f: F.pct }, { k: 'star_burned', f: F.pct, cls: (d) => (d.star_burned <= 56 ? 'rw-good' : d.star_burned >= 64 ? 'rw-bad' : '') }, { k: 'star_hr' }]));
 
 dash.draw('slggap', (el) => diverge(el, 'char_compare', { base: 0, value: (d) => d.d_SLG, text: (d) => F.signedavg(d.d_SLG), aria: 'Slugging gap between league play and competitive Superstars Off for each character', tip: (d) => [d.name, `League SLG ${F.avg(d.lg_SLG)} · Comp ${F.avg(d.so_SLG)}`, `League AVG ${F.avg(d.lg_AVG)} · Comp ${F.avg(d.so_AVG)}`, `HR per AB ${F.pct(d.lg_HR)} vs ${F.pct(d.so_HR)}`, `${F.int(d.lg_AB)} league at-bats`] }));
