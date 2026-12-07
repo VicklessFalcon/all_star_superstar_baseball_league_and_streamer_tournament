@@ -292,18 +292,18 @@ dash.draw('twoktable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'fp_bal
 
 dash.draw('counttable', (el) => {
   const r = dash.data('counts'); el.replaceChildren(); if (r.status !== 'ok') return;
-  const keys = ['c00', 'c10', 'c01', 'c11', 'c21', 'c12', 'c22', 'c32'];
+  const keys = ['c00', 'c10', 'c20', 'c30', 'c01', 'c11', 'c21', 'c31', 'c02', 'c12', 'c22', 'c32'];
   const lg = r.data.find((d) => d.name === 'League');
   r.data.forEach((d) => {
     const tr = document.createElement('tr'); if (d === lg) tr.style.fontWeight = '600';
     const th = document.createElement('td'); th.textContent = d.name; tr.appendChild(th);
     keys.forEach((k) => {
       const td = document.createElement('td'); const v = d[k], n = d['n' + k];
-      td.textContent = v == null ? '—' : F.avg(v); td.title = `${F.int(n)} at-bats`;
+      td.textContent = v == null ? '—' : F.avg(v); td.title = `${F.int(n)} at-bats`; if (k[1] === '0') td.classList.add('rw-cg');
       if (d !== lg && v != null) {
         if (n < 20) td.style.color = 'var(--color-fg-muted)';
-        else if (v - lg[k] >= 0.03) td.className = 'rw-good';
-        else if (v - lg[k] <= -0.03) td.className = 'rw-bad';
+        else if (v - lg[k] >= 0.03) td.classList.add('rw-good');
+        else if (v - lg[k] <= -0.03) td.classList.add('rw-bad');
       }
       tr.appendChild(td);
     });
