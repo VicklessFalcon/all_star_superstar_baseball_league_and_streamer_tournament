@@ -1,4 +1,4 @@
-# ASSBLAST stats site
+# All-Star Superstar Baseball League and Streamer Tournament stats site
 
 Two pages, no sign-in needed once it's on GitHub Pages:
 
