@@ -1,0 +1,297 @@
+window.RW = (function () {
+  const F = {
+    int: d3.format(','),
+    avg: (v) => d3.format('.3f')(+v).replace(/^0/, '').replace(/^-0/, '-'),
+    pct: (v) => d3.format('.1f')(+v) + '%',
+    d1: d3.format('.1f'),
+    d2: d3.format('.2f'),
+    signed: (v) => (+v > 0 ? '+' : '') + d3.format(',')(+v),
+    s1: (v) => (+v > 0 ? '+' : '') + d3.format('.1f')(+v),
+    signedavg: (v) => (+v > 0 ? '+' : (+v < 0 ? '−' : '')) + d3.format('.3f')(Math.abs(+v)).replace(/^0/, ''),
+    txt: (v) => String(v)
+  };
+  function status(el, id) {
+    const r = dash.data(id);
+    el.replaceChildren();
+    if (r.status === 'ok') { el.classList.remove('dash-skeleton'); return r; }
+    if (r.status === 'error') { const p = document.createElement('p'); p.className = 'rw-err'; p.textContent = 'This chart didn’t load.'; el.appendChild(p); }
+    return null;
+  }
+  function tip(el) {
+    const t = document.createElement('div'); t.className = 'rw-tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map((s, i) => { const d = document.createElement('div'); d.textContent = s; if (i === 0) d.style.fontWeight = '600'; return d; }));
+        t.hidden = false;
+        const r = el.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > el.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  }
+  function table(el, id, cols, filter) {
+    const r = dash.data(id);
+    if (r.status !== 'ok') {
+      el.replaceChildren();
+      if (r.status === 'error') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length; td.className = 'rw-err'; td.textContent = 'This table didn’t load.'; tr.appendChild(td); el.appendChild(tr); }
+      return;
+    }
+    const rows = filter ? r.data.filter(filter) : r.data;
+    el.replaceChildren(...rows.map((d) => {
+      const tr = document.createElement('tr');
+      cols.forEach((c) => { const td = document.createElement('td'); const v = c.get ? c.get(d) : d[c.k]; td.textContent = v == null ? '—' : (c.f ? c.f(v) : v); if (c.cls) td.className = c.cls(d) || ''; tr.appendChild(td); });
+      return tr;
+    }));
+  }
+  function diverge(el, id, o) {
+    const r = status(el, id); if (!r) return;
+    const rows = r.data.slice().sort((a, b) => o.value(b) - o.value(a));
+    const W = el.clientWidth || 600, rowH = 24, lw = 104, pad = 46, H = rows.length * rowH;
+    const vals = rows.map(o.value);
+    const x = d3.scaleLinear().domain([Math.min(o.base, d3.min(vals)), Math.max(o.base, d3.max(vals))]).range([lw + pad, Math.max(lw + pad + 40, W - pad)]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const t = tip(el);
+    const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+    g.append('text').attr('class', 'rw-lab').attr('x', lw - 6).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
+    g.append('rect').attr('x', (d) => Math.min(x(o.value(d)), x(o.base))).attr('y', 4).attr('height', rowH - 8).attr('rx', 2).attr('width', (d) => Math.max(1, Math.abs(x(o.value(d)) - x(o.base)))).style('fill', (d) => (o.value(d) >= o.base ? dash.colors[0] : dash.colors[1]));
+    g.append('text').attr('x', (d) => (o.value(d) >= o.base ? x(o.value(d)) + 5 : x(o.value(d)) - 5)).attr('text-anchor', (d) => (o.value(d) >= o.base ? 'start' : 'end')).attr('y', rowH / 2 + 4).text((d) => o.text(d));
+    svg.append('line').attr('x1', x(o.base)).attr('x2', x(o.base)).attr('y1', 0).attr('y2', H).style('stroke', 'var(--cds-chart-axis)');
+    g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent').on('pointermove', (ev, d) => t.show(ev, o.tip(d))).on('pointerleave', () => t.hide());
+  }
+  function legend(el, items) {
+    el.replaceChildren(...items.map(([label, i]) => { const s = document.createElement('span'); const sw = document.createElement('i'); sw.className = 'rw-sw'; sw.style.background = dash.colors[i]; s.append(sw, label); return s; }));
+  }
+  function lines(el, id, o) {
+    const r = status(el, id); if (!r) return;
+    const W = el.clientWidth || 600, H = 250, m = { t: 14, r: 12, b: 32, l: 40 };
+    const x = d3.scaleLinear().domain(d3.extent(r.data, o.x)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(r.data, o.y)]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    if (o.band) svg.append('rect').attr('x', x(o.band[0])).attr('width', Math.max(0, x(o.band[1]) - x(o.band[0]))).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', 'var(--cds-chart-reference)').style('opacity', 0.25);
+    y.ticks(4).forEach((v) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', 'var(--cds-chart-grid)'); svg.append('text').attr('x', m.l - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').text(v + '%'); });
+    x.ticks(o.xt || 8).forEach((v) => svg.append('text').attr('x', x(v)).attr('y', H - 14).attr('text-anchor', 'middle').text(o.xf ? o.xf(v) : v));
+    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H).attr('text-anchor', 'middle').text(o.xlab);
+    const t = tip(el);
+    o.series.forEach((s, i) => {
+      const pts = r.data.filter((d) => d.swing === s).sort((a, b) => o.x(a) - o.x(b));
+      svg.append('path').datum(pts).attr('d', d3.line().x((d) => x(o.x(d))).y((d) => y(o.y(d)))).style('fill', 'none').style('stroke', dash.colors[i]).style('stroke-width', 2);
+      svg.selectAll(null).data(pts).join('circle').attr('cx', (d) => x(o.x(d))).attr('cy', (d) => y(o.y(d))).attr('r', 4).style('fill', dash.colors[i])
+        .on('pointermove', (ev, d) => t.show(ev, o.tip(s, d))).on('pointerleave', () => t.hide());
+    });
+  }
+  return { F, status, tip, table, diverge, legend, lines };
+})();
+
+(function () {
+// Short marks: <b data-s="source" data-w="col=value" data-r="0" data-f="field" data-t="fmt">
+document.querySelectorAll('[data-s]').forEach((el) => {
+  el.dataset.draw = 'v'; el.dataset.source = el.dataset.s; el.dataset.field = el.dataset.f;
+  if (el.dataset.w) el.dataset.where = el.dataset.w; else el.dataset.row = el.dataset.r || '0';
+  if (el.dataset.t) el.dataset.fmt = el.dataset.t;
+  el.classList.add('dash-skeleton'); if (!el.textContent) el.textContent = '—';
+});
+const { F, status, tip, table, diverge, legend, lines } = window.RW;
+const MODES = [['g_s1', 'ASSBLAST'], ['g_s2', 'ASSBLAST2'], ['g_spring', 'GPB Spring Training'], ['g_base', 'Base Game + QoL']];
+dash.draw('lgmode', (el) => legend(el, MODES.map((m, i) => [m[1], i])));
+dash.draw('lgre', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
+dash.draw('lgtm', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
+dash.draw('lgcw', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
+const rel = (d, lg, k, higherBetter) => { if (!lg) return ''; const diff = d[k] - lg[k]; if (Math.abs(diff) < 2) return ''; return (diff > 0) === higherBetter ? 'rw-good' : 'rw-bad'; };
+
+dash.draw('v', (el) => {
+  const r = dash.data(el.dataset.source);
+  if (r.status !== 'ok') { if (r.status !== 'loading') el.classList.remove('dash-skeleton'); el.textContent = '—'; return; }
+  el.classList.remove('dash-skeleton');
+  let row;
+  if (el.dataset.where) {
+    const conds = el.dataset.where.split('&').map((p) => p.split('=').map(decodeURIComponent));
+    row = r.data.find((d) => conds.every(([c, v]) => String(d[c]) === v));
+  } else row = r.data[+(el.dataset.row || 0)];
+  const v = row ? row[el.dataset.field] : null;
+  el.textContent = v == null ? '—' : (F[el.dataset.fmt || 'int'] || F.txt)(v);
+});
+
+const CHAMP = { 'Season 1': 'star0chris', 'Season 2': 'GrandPooBear' };
+const stCols = [{ get: (d) => (CHAMP[d.era] === d.name ? d.name + ' 🏆' : d.name) }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'RD', f: F.signed, cls: (d) => (d.RD > 0 ? 'rw-good' : d.RD < 0 ? 'rw-bad' : '') },
+  { k: 'prep_G' }, { get: (d) => `${d.off_W}–${d.off_L}` }, { k: 'OPS', f: F.avg }, { k: 'RA9', f: F.d2 }];
+dash.draw('s1table', (el) => table(el, 'eras', stCols, (d) => d.era === 'Season 1'));
+dash.draw('s2table', (el) => table(el, 'eras', stCols, (d) => d.era === 'Season 2'));
+
+dash.draw('coretable', (el) => table(el, 'players', [
+  { k: 'name' }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'RD', f: F.signed },
+  { k: 'AVG', f: F.avg }, { k: 'OBP', f: F.avg }, { k: 'SLG', f: F.avg }, { k: 'OPS', f: F.avg },
+  { k: 'OPSp', cls: (d) => (d.OPSp >= 105 ? 'rw-good' : d.OPSp <= 95 ? 'rw-bad' : '') }, { k: 'HR' }, { k: 'Kpct', f: F.pct },
+  { k: 'RA9', f: F.d2 }, { k: 'WHIP', f: F.d2 }, { k: 'pKpct', f: F.pct }
+]));
+
+dash.draw('games', (el) => {
+  const r = status(el, 'players'); if (!r) return;
+  const rows = r.data.slice().sort((a, b) => b.G - a.G);
+  const W = el.clientWidth || 600, rowH = 24, lw = 104, tw = 74, H = rows.length * rowH;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.G)]).range([0, Math.max(40, W - lw - tw)]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'League games played by each player, split by game mode');
+  const t = tip(el);
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+  g.append('text').attr('class', 'rw-lab').attr('x', lw - 6).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
+  MODES.forEach(([k], i) => {
+    g.append('rect').attr('y', 4).attr('height', rowH - 8).attr('x', (d) => lw + x(MODES.slice(0, i).reduce((s, m) => s + d[m[0]], 0))).attr('width', (d) => x(d[k])).style('fill', dash.colors[i]);
+  });
+  g.append('text').attr('x', (d) => lw + x(d.G) + 6).attr('y', rowH / 2 + 4).text((d) => `${d.G} · ${d.W}–${d.L}`);
+  g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent')
+    .on('pointermove', (ev, d) => t.show(ev, [d.name, `${d.G} games, ${d.W}–${d.L}`, ...MODES.map(([k, l]) => `${l}: ${d[k]}`)])).on('pointerleave', () => t.hide());
+});
+
+dash.draw('wrc', (el) => diverge(el, 'players', { base: 100, value: (d) => d.wRCp, text: (d) => d.wRCp, aria: 'wRC+ by player, centered on the league average of 100', tip: (d) => [d.name, `wRC+ ${d.wRCp}`, `wOBA ${F.avg(d.wOBA)}`, `OPS+ ${d.OPSp}`] }));
+dash.draw('wpa', (el) => diverge(el, 'players', { base: 0, value: (d) => d.WPA, text: (d) => F.s1(d.WPA), aria: 'Total win probability added by player', tip: (d) => [d.name, `Total ${F.s1(d.WPA)} wins`, `Batting ${F.s1(d.WPA_bat)}`, `Pitching ${F.s1(d.WPA_pit)}`] }));
+
+dash.draw('re24', (el) => {
+  const r = status(el, 'players'); if (!r) return;
+  const rows = r.data.slice().sort((a, b) => (b.RE24 + b.RE24_pit) - (a.RE24 + a.RE24_pit));
+  const W = el.clientWidth || 600, rowH = 26, lw = 104, pad = 40, H = rows.length * rowH;
+  const all = rows.flatMap((d) => [d.RE24, d.RE24_pit, 0]);
+  const x = d3.scaleLinear().domain(d3.extent(all)).range([lw + pad, Math.max(lw + pad + 40, W - pad)]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Runs added by each player as a batter and as a pitcher');
+  const t = tip(el);
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+  g.append('text').attr('class', 'rw-lab').attr('x', lw - 6).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
+  [['RE24', 0, 3], ['RE24_pit', 1, 13]].forEach(([k, c, y]) => {
+    g.append('rect').attr('y', y).attr('height', 9).attr('x', (d) => Math.min(x(d[k]), x(0))).attr('width', (d) => Math.max(1, Math.abs(x(d[k]) - x(0)))).style('fill', dash.colors[c]);
+  });
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H).style('stroke', 'var(--cds-chart-axis)');
+  g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent')
+    .on('pointermove', (ev, d) => t.show(ev, [d.name, `Batting ${F.signed(d.RE24)} runs`, `Pitching ${F.signed(d.RE24_pit)} runs saved`])).on('pointerleave', () => t.hide());
+});
+
+dash.draw('playstable', (el) => table(el, 'top_plays', [{ k: 'batter' }, { k: 'play' }, { k: 'pitcher' }, { k: 'situation' }, { k: 'wpa_pct', f: (v) => '+' + v + ' pts' }]));
+dash.draw('cbtable', (el) => table(el, 'comebacks', [{ k: 'winner' }, { k: 'loser' }, { k: 'deficit' }, { k: 'score' }, { k: 'tag_set' }, { k: 'walkoff' }]));
+dash.draw('rvtable', (el) => table(el, 'players', [
+  { k: 'name' }, { k: 'wOBA', f: F.avg }, { k: 'wRCp', cls: (d) => (d.wRCp >= 105 ? 'rw-good' : d.wRCp <= 95 ? 'rw-bad' : '') }, { k: 'RE24', f: F.signed }, { k: 'RE24_pit', f: F.signed },
+  { k: 'WPA_bat', f: F.s1 }, { k: 'WPA_pit', f: F.s1 }, { k: 'LC_PA' }, { k: 'LC_OPS', f: F.avg, cls: (d) => (d.LC_OPS - d.OPS >= 0.05 ? 'rw-good' : d.LC_OPS - d.OPS <= -0.1 ? 'rw-bad' : '') }, { k: 'walkoffs' }
+]));
+
+dash.draw('aptable', (el) => {
+  const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null;
+  table(el, 'players', [
+    { k: 'name' }, { k: 'chase', f: F.pct, cls: (d) => rel(d, lg, 'chase', false) }, { k: 'watch', f: F.pct, cls: (d) => rel(d, lg, 'watch', false) }, { k: 'whiff', f: F.pct, cls: (d) => rel(d, lg, 'whiff', false) }, { k: 'first_take', f: F.pct },
+    { k: 'zone_pct', f: F.pct, cls: (d) => rel(d, lg, 'zone_pct', true) }, { k: 'strike_pct', f: F.pct, cls: (d) => rel(d, lg, 'strike_pct', true) }, { k: 'ball_strike', f: F.d2 }, { k: 'whiff_ind', f: F.pct, cls: (d) => (lg ? rel(d, { whiff_ind: lg.whiff }, 'whiff_ind', true) : '') }, { k: 'first_strike', f: F.pct }
+  ]);
+});
+
+dash.draw('cttable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'contacts', f: F.int }, { k: 'perfect', f: F.pct }, { k: 'nice', f: F.pct }, { k: 'sour', f: F.pct }, { k: 'power', f: F.d1 }, { k: 'hit_rate', f: F.avg }]));
+
+dash.draw('timing', (el) => lines(el, 'timing', {
+  x: (d) => d.frame, y: (d) => d.hit, series: ['Slap', 'Charge'], xt: 9, xlab: 'Frame of swing at contact',
+  aria: 'Hit rate on contact by swing frame for slap and charge swings',
+  tip: (s, d) => [`${s} swing, frame ${d.frame}`, `Hit rate ${F.pct(d.hit)}`, `Home runs ${F.pct(d.hr)}`, `Fouls ${F.pct(d.foul)}`, `${F.int(d.n)} contacts`]
+}));
+
+dash.draw('window', (el) => lines(el, 'contact_window', {
+  x: (d) => d.bin, y: (d) => d.hit, series: ['Slap', 'Charge'], xt: 6, xf: (v) => d3.format('.1f')(v), band: [-0.3, 0.3], xlab: 'Ball X minus batter X at contact (shaded: lined up)',
+  aria: 'Hit rate on contact by how far the ball was from the batter side to side, for slap and charge swings',
+  tip: (s, d) => [`${s} swing, offset ${d3.format('+.2f')(d.bin)}`, `Hit rate ${F.pct(d.hit)}`, `Perfect ${F.pct(d.perfect)} · Nice ${F.pct(d.nice)} · Sour ${F.pct(d.sour)}`, `${F.int(d.n)} contacts`]
+}));
+
+dash.draw('lined', (el) => {
+  const r = status(el, 'positioning'); if (!r) return;
+  const W = el.clientWidth || 600, H = 300, m = { t: 14, r: 20, b: 34, l: 40 };
+  const x = d3.scaleLinear().domain(d3.extent(r.data, (d) => d.lined_up)).nice().range([m.l, W - m.r - (W >= 420 ? 80 : 0)]);
+  const y = d3.scaleLinear().domain(d3.extent(r.data, (d) => d.wRCp)).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Each player’s share of lined-up contact against their wRC+');
+  y.ticks(5).forEach((v) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', v === 100 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)'); svg.append('text').attr('x', m.l - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').text(v); });
+  x.ticks(5).forEach((v) => svg.append('text').attr('x', x(v)).attr('y', H - 16).attr('text-anchor', 'middle').text(v + '%'));
+  svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 1).attr('text-anchor', 'middle').text('Share of contact lined up');
+  const t = tip(el);
+  const g = svg.selectAll('g.p').data(r.data).join('g').attr('class', 'p');
+  g.append('circle').attr('cx', (d) => x(d.lined_up)).attr('cy', (d) => y(d.wRCp)).attr('r', 5).style('fill', dash.colors[0]);
+  if (W >= 420) {
+    const L = r.data.map((d) => ({ d, x: x(d.lined_up) + 7, y: y(d.wRCp) + 4, w: d.name.length * 6.6 })).sort((a, b) => a.y - b.y);
+    for (let pass = 0; pass < 40; pass++) {
+      let moved = false;
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j];
+        if (a.x < b.x + b.w && b.x < a.x + a.w && Math.abs(a.y - b.y) < 13) { const s = (13 - Math.abs(a.y - b.y)) / 2 + 0.5; if (a.y <= b.y) { a.y -= s; b.y += s; } else { a.y += s; b.y -= s; } moved = true; }
+      }
+      if (!moved) break;
+    }
+    L.forEach((l) => {
+      g.filter((d) => d === l.d).append('text').attr('class', 'rw-lab').attr('x', l.x).attr('y', l.y).text(l.d.name);
+      if (Math.abs(l.y - (y(l.d.wRCp) + 4)) > 6) g.filter((d) => d === l.d).append('line').attr('x1', x(l.d.lined_up) + 4).attr('y1', y(l.d.wRCp)).attr('x2', l.x - 1).attr('y2', l.y - 4).style('stroke', 'var(--cds-chart-axis)');
+    });
+  }
+  g.append('circle').attr('cx', (d) => x(d.lined_up)).attr('cy', (d) => y(d.wRCp)).attr('r', 12).style('fill', 'transparent')
+    .on('pointermove', (ev, d) => t.show(ev, [d.name, `Lined up ${F.pct(d.lined_up)}`, `wRC+ ${d.wRCp}`])).on('pointerleave', () => t.hide());
+});
+
+dash.draw('depthtable', (el) => table(el, 'depth', [{ k: 'depth' }, { k: 'pitches', f: F.int }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }, { k: 'perfect', f: F.pct }, { k: 'hit', f: F.pct }, { k: 'foul', f: F.pct }, { k: 'frame', f: F.d2 }]));
+
+dash.draw('postable', (el) => table(el, 'positioning', [
+  { k: 'name' }, { k: 'lined_up', f: F.pct, cls: (d) => (d.lined_up >= 63 ? 'rw-good' : d.lined_up < 57 ? 'rw-bad' : '') }, { k: 'slap_lined', f: F.pct }, { k: 'charge_lined', f: F.pct },
+  { k: 'x', f: F.d2 }, { k: 'x_sd', f: F.d2 }, { k: 'z', f: F.d2 }, { k: 'z_sd', f: F.d2 }, { k: 'track', f: F.d2 }, { k: 'z_vs_charge', f: (v) => d3.format('+.2f')(v) }, { k: 'wRCp' }
+]));
+
+dash.draw('pttable', (el) => table(el, 'pitch_types', [{ k: 'pitch' }, { k: 'n', f: F.int }, { k: 'share', f: F.pct }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }]));
+dash.draw('mix', (el) => diverge(el, 'players', { base: 0, value: (d) => d.charge_share, text: (d) => F.pct(d.charge_share), aria: 'Share of each player’s pitches that are charge pitches, sliders or changeups', tip: (d) => [d.name, `${F.pct(d.charge_share)} non-curve pitches`] }));
+
+dash.draw('tbtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'top_captain' }, { k: 'cap_G' }, { get: (d) => `${d.cap_W}–${d.cap_L}` }, { k: 'characters' }, { k: 'sos', f: F.avg }]));
+
+dash.draw('chars', (el) => {
+  const r = status(el, 'characters'); if (!r) return;
+  const rows = r.data;
+  const W = el.clientWidth || 600, rowH = 24, lw = 90, tw = 78, H = rows.length * rowH;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.G)]).range([0, Math.max(40, W - lw - tw)]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'The most-rostered characters in league games and their teams’ win rate');
+  const t = tip(el);
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+  g.append('text').attr('class', 'rw-lab').attr('x', lw - 6).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').text((d) => d.char);
+  g.append('rect').attr('x', lw).attr('y', 4).attr('height', rowH - 8).attr('rx', 2).attr('width', (d) => x(d.G)).style('fill', dash.colors[0]);
+  g.append('text').attr('x', (d) => lw + x(d.G) + 6).attr('y', rowH / 2 + 4).text((d) => `${d.G} · ${Math.round(d.Wpct * 100)}%`);
+  g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent').on('pointermove', (ev, d) => t.show(ev, [d.char, `${d.G} team-games rostered`, `Team win rate ${Math.round(d.Wpct * 100)}%`])).on('pointerleave', () => t.hide());
+});
+
+function heat(td, p) {
+  const c = d3.color(p >= 0.5 ? dash.colors[0] : dash.colors[1]);
+  if (!c) return;
+  c.opacity = Math.min(0.85, Math.abs(p - 0.5) * 1.7 + 0.08);
+  td.style.background = c.formatRgb();
+}
+
+dash.draw('extable', (el) => {
+  const r = dash.data('experience'); el.replaceChildren(); if (r.status !== 'ok') return;
+  const B = ['1-25', '26-75', '76-150', '151+'];
+  const names = [...new Set(r.data.map((d) => d.name))].sort((a, b) => a.localeCompare(b));
+  const hr = document.createElement('tr'); ['Player', 'Games 1–25', '26–75', '76–150', '151+'].forEach((s) => { const th = document.createElement('th'); th.textContent = s; hr.appendChild(th); }); el.appendChild(hr);
+  names.forEach((n) => {
+    const tr = document.createElement('tr'); const th = document.createElement('td'); th.textContent = n; tr.appendChild(th);
+    B.forEach((b) => { const td = document.createElement('td'); const d = r.data.find((x) => x.name === n && x.bucket === b); if (d) { td.textContent = F.avg(d.Wpct); td.title = `${d.G} games`; heat(td, d.Wpct); } tr.appendChild(td); });
+    el.appendChild(tr);
+  });
+});
+
+dash.draw('h2htable', (el) => {
+  const r = dash.data('h2h'), P = dash.data('players'); el.replaceChildren(); if (r.status !== 'ok' || P.status !== 'ok') return;
+  const names = P.data.map((d) => d.name);
+  const hr = document.createElement('tr'); hr.appendChild(document.createElement('th'));
+  names.forEach((n) => { const th = document.createElement('th'); th.textContent = n; hr.appendChild(th); }); el.appendChild(hr);
+  names.forEach((a) => {
+    const tr = document.createElement('tr'); const th = document.createElement('td'); th.textContent = a; tr.appendChild(th);
+    names.forEach((b) => {
+      const td = document.createElement('td');
+      if (a === b) { td.className = 'rw-self'; td.textContent = '·'; }
+      else { const d = r.data.find((x) => x.name === a && x.opp_name === b); if (d && d.G) { td.textContent = `${d.W}–${d.L}`; td.title = `${a} vs ${b}: ${d.W}–${d.L}`; heat(td, d.W / d.G); } }
+      tr.appendChild(td);
+    });
+    el.appendChild(tr);
+  });
+});
+
+dash.draw('fdtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'steals' }, { k: 'steals_pg', f: F.d2 }, { k: 'stolen' }, { k: 'caught' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' }, { k: 'perfect_steals' }, { k: 'steal_pct', f: F.avg }]));
+
+dash.draw('slggap', (el) => diverge(el, 'char_compare', { base: 0, value: (d) => d.d_SLG, text: (d) => F.signedavg(d.d_SLG), aria: 'Slugging gap between league play and competitive Superstars Off for each character', tip: (d) => [d.name, `League SLG ${F.avg(d.lg_SLG)} · Comp ${F.avg(d.so_SLG)}`, `League AVG ${F.avg(d.lg_AVG)} · Comp ${F.avg(d.so_AVG)}`, `HR per AB ${F.pct(d.lg_HR)} vs ${F.pct(d.so_HR)}`, `${F.int(d.lg_AB)} league at-bats`] }));
+dash.draw('cctable', (el) => table(el, 'char_compare', [
+  { k: 'name' }, { k: 'lg_AVG', f: F.avg }, { k: 'lg_SLG', f: F.avg }, { k: 'lg_HR', f: F.pct }, { k: 'lg_use', f: F.pct },
+  { k: 'so_AVG', f: F.avg }, { k: 'so_SLG', f: F.avg }, { k: 'so_HR', f: F.pct }, { k: 'so_use', f: F.pct },
+  { k: 'd_AVG', f: F.signedavg, cls: (d) => (d.d_AVG <= -0.02 ? 'rw-bad' : d.d_AVG >= 0.02 ? 'rw-good' : '') }, { k: 'd_SLG', f: F.signedavg, cls: (d) => (d.d_SLG <= -0.03 ? 'rw-bad' : d.d_SLG >= 0.03 ? 'rw-good' : '') }
+]));
+})();
