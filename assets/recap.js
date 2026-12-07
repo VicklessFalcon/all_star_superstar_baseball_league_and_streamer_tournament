@@ -175,7 +175,7 @@ dash.draw('aptable', (el) => {
   const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null;
   table(el, 'players', [
     { k: 'name' }, { k: 'chase', f: F.pct, cls: (d) => rel(d, lg, 'chase', false) }, { k: 'watch', f: F.pct, cls: (d) => rel(d, lg, 'watch', false) }, { k: 'whiff', f: F.pct, cls: (d) => rel(d, lg, 'whiff', false) }, { k: 'first_take', f: F.pct },
-    { k: 'zone_pct', f: F.pct, cls: (d) => rel(d, lg, 'zone_pct', true) }, { k: 'strike_pct', f: F.pct, cls: (d) => rel(d, lg, 'strike_pct', true) }, { k: 'ball_strike', f: F.d2 }, { k: 'whiff_ind', f: F.pct, cls: (d) => (lg ? rel(d, { whiff_ind: lg.whiff }, 'whiff_ind', true) : '') }, { k: 'first_strike', f: F.pct }
+    { k: 'csw', f: F.pct, cls: (d) => rel(d, lg, 'csw', true) }, { k: 'called_p', f: F.pct }, { k: 'chase_ind', f: F.pct, cls: (d) => rel(d, lg, 'chase_ind', true) }, { k: 'whiff_ind', f: F.pct, cls: (d) => (lg ? rel(d, { whiff_ind: lg.whiff }, 'whiff_ind', true) : '') }, { k: 'jam', f: F.pct }, { k: 'hit_allowed', f: F.avg, cls: (d) => (d.hit_allowed <= 0.355 ? 'rw-good' : d.hit_allowed >= 0.40 ? 'rw-bad' : '') }, { k: 'first_strike', f: F.pct }
   ]);
 });
 
