@@ -272,7 +272,7 @@ dash.draw('extable', (el) => {
   const hr = document.createElement('tr'); ['Player', 'Games 1–25', '26–75', '76–150', '151+'].forEach((s) => { const th = document.createElement('th'); th.textContent = s; hr.appendChild(th); }); el.appendChild(hr);
   names.forEach((n) => {
     const tr = document.createElement('tr'); const th = document.createElement('td'); th.textContent = n; tr.appendChild(th);
-    B.forEach((b) => { const td = document.createElement('td'); const d = r.data.find((x) => x.name === n && x.bucket === b); if (d) { td.textContent = F.avg(d.Wpct); td.title = `${d.G} games`; heat(td, d.Wpct); } tr.appendChild(td); });
+    B.forEach((b) => { const td = document.createElement('td'); const d = r.data.find((x) => x.name === n && x.bucket === b); if (d) { td.textContent = F.avg(d.Wpct); heat(td, d.Wpct); } tr.appendChild(td); });
     el.appendChild(tr);
   });
 });
