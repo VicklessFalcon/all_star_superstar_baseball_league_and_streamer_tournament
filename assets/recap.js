@@ -165,7 +165,7 @@ dash.draw('re24', (el) => {
 });
 
 dash.draw('playstable', (el) => table(el, 'top_plays', [{ k: 'batter' }, { k: 'play' }, { k: 'pitcher' }, { k: 'situation' }, { k: 'wpa_pct', f: (v) => '+' + v + ' pts' }]));
-dash.draw('cbtable', (el) => table(el, 'comebacks', [{ k: 'winner' }, { k: 'loser' }, { k: 'deficit' }, { k: 'score' }, { k: 'tag_set' }, { k: 'walkoff' }]));
+dash.draw('cbtable', (el) => table(el, 'comebacks', [{ k: 'winner' }, { k: 'loser' }, { k: 'deficit' }, { get: (d) => (d.walkoff ? `${d.score}, walk-off` : d.score) }, { k: 'tag_set' }]));
 dash.draw('rvtable', (el) => table(el, 'players', [
   { k: 'name' }, { k: 'wOBA', f: F.avg }, { k: 'wRCp', cls: (d) => (d.wRCp >= 105 ? 'rw-good' : d.wRCp <= 95 ? 'rw-bad' : '') }, { k: 'RE24', f: F.signed }, { k: 'RE24_pit', f: F.signed },
   { k: 'WPA_bat', f: F.s1 }, { k: 'WPA_pit', f: F.s1 }, { k: 'LC_PA' }, { k: 'LC_OPS', f: F.avg, cls: (d) => (d.LC_OPS - d.OPS >= 0.05 ? 'rw-good' : d.LC_OPS - d.OPS <= -0.1 ? 'rw-bad' : '') }, { k: 'walkoffs' }
