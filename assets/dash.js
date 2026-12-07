@@ -26,7 +26,7 @@ window.dash = (function () {
     runAll();
   }
   Promise.all(Object.entries(sources).map(([id, url]) =>
-    fetch(url).then((r) => r.json()).then((j) => { cache[id] = j; }).catch(() => { failed[id] = true; })
+    fetch(url, { cache: 'no-cache' }).then((r) => r.json()).then((j) => { cache[id] = j; }).catch(() => { failed[id] = true; })
   )).then(runAll);
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(runAll, 150); });
   return {
