@@ -45,6 +45,13 @@ window.RW = (function () {
       return tr;
     }));
   }
+  function leagueRow(el, cols) {
+    const L = dash.data('league'); if (L.status !== 'ok' || !el.children.length) return;
+    const lg = Object.assign({}, L.data[0], { name: 'League' });
+    const tr = document.createElement('tr'); tr.style.fontWeight = '600';
+    cols.forEach((c) => { const td = document.createElement('td'); const v = c.get ? c.get(lg) : lg[c.k]; td.textContent = v == null ? '—' : (c.f ? c.f(v) : v); tr.appendChild(td); });
+    el.appendChild(tr);
+  }
   function diverge(el, id, o) {
     const r = status(el, id); if (!r) return;
     const rows = r.data.slice().sort((a, b) => o.value(b) - o.value(a));
@@ -81,7 +88,7 @@ window.RW = (function () {
         .on('pointermove', (ev, d) => t.show(ev, o.tip(s, d))).on('pointerleave', () => t.hide());
     });
   }
-  return { F, status, tip, table, diverge, legend, lines };
+  return { F, status, tip, table, diverge, legend, lines, leagueRow };
 })();
 
 (function () {
@@ -92,7 +99,7 @@ document.querySelectorAll('[data-s]').forEach((el) => {
   if (el.dataset.t) el.dataset.fmt = el.dataset.t;
   el.classList.add('dash-skeleton'); if (!el.textContent) el.textContent = '—';
 });
-const { F, status, tip, table, diverge, legend, lines } = window.RW;
+const { F, status, tip, table, diverge, legend, lines, leagueRow } = window.RW;
 const MODES = [['g_s1', 'S1'], ['g_s2', 'S2'], ['g_spring', 'GPB Spring Training'], ['g_base', 'Base Game + QoL']];
 dash.draw('lgmode', (el) => legend(el, MODES.map((m, i) => [m[1], i])));
 dash.draw('lgre', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
@@ -173,10 +180,11 @@ dash.draw('rvtable', (el) => table(el, 'players', [
 
 dash.draw('aptable', (el) => {
   const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null;
-  table(el, 'players', [
+  const cols = [
     { k: 'name' }, { k: 'chase', f: F.pct, cls: (d) => rel(d, lg, 'chase', false) }, { k: 'watch', f: F.pct, cls: (d) => rel(d, lg, 'watch', false) }, { k: 'whiff', f: F.pct, cls: (d) => rel(d, lg, 'whiff', false) }, { k: 'first_take', f: F.pct },
     { k: 'csw', f: F.pct, cls: (d) => rel(d, lg, 'csw', true) }, { k: 'called_p', f: F.pct }, { k: 'chase_ind', f: F.pct, cls: (d) => rel(d, lg, 'chase_ind', true) }, { k: 'whiff_ind', f: F.pct, cls: (d) => (lg ? rel(d, { whiff_ind: lg.whiff }, 'whiff_ind', true) : '') }, { k: 'jam', f: F.pct }, { k: 'hit_allowed', f: F.avg, cls: (d) => (d.hit_allowed <= 0.355 ? 'rw-good' : d.hit_allowed >= 0.40 ? 'rw-bad' : '') }, { k: 'first_strike', f: F.pct }
-  ]);
+  ];
+  table(el, 'players', cols); leagueRow(el, cols);
 });
 
 dash.draw('cttable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'contacts', f: F.int }, { k: 'perfect', f: F.pct }, { k: 'nice', f: F.pct }, { k: 'sour', f: F.pct }, { k: 'power', f: F.d1 }, { k: 'hit_rate', f: F.avg }]));
@@ -288,7 +296,7 @@ dash.draw('h2htable', (el) => {
 
 dash.draw('fdtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'steals' }, { k: 'steals_pg', f: F.d2 }, { k: 'stolen' }, { k: 'caught' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' }, { k: 'perfect_steals' }, { k: 'steal_pct', f: F.avg }]));
 
-dash.draw('twoktable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct }, { k: 'early_ball_take', f: F.pct }, { k: 'two_k_ball_take', f: F.pct }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct }]));
+dash.draw('twoktable', (el) => { const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct }, { k: 'early_ball_take', f: F.pct }, { k: 'two_k_ball_take', f: F.pct }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct }]; table(el, 'players', cols); leagueRow(el, cols); });
 
 dash.draw('counttable', (el) => {
   const r = dash.data('counts'); el.replaceChildren(); if (r.status !== 'ok') return;
