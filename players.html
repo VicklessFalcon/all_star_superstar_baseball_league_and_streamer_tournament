@@ -34,6 +34,10 @@
 .pr-lab small{display:block;color:var(--color-fg-muted);font-size:11px}
 .pr-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:var(--cds-gap-lg)}
 .pr-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.6}
+.pr-defs{margin:var(--cds-gap-md) 0 0;column-width:300px;column-gap:var(--cds-gap-xl)}
+.pr-defs dt{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-body);color:var(--color-fg);margin:var(--cds-gap-md) 0 4px;break-after:avoid}
+.pr-defs dd{margin:0 0 6px;break-inside:avoid}
+.pr-defs b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
 @media (max-width:480px){.pr-cats{grid-template-columns:1fr}.pr-row{grid-template-columns:minmax(100px,1.4fr) 60px minmax(60px,1fr) 64px}}
 @media print{.pr-pick{display:none}.pr-cats{grid-template-columns:1fr 1fr}.pr-card{break-inside:avoid}}
 </style>
@@ -75,8 +79,56 @@
 </div>
 
 <details class="pr-foot">
-  <summary>How to read this</summary>
-  <p>Every number comes from league-only games (both players on the league roster) across S1, S2, GPB Spring Training and Base Game + QoL. The bar shows where the player ranks among the league's players: a longer bar is better, whether better means higher (like wRC+) or lower (like strikeout rate). Green is top four, red is bottom four. For strikes taken, more counts as better. Steal success is only ranked for players with 10 or more attempts. Runs allowed per 9 counts every run because the game treats all runs as earned. Full definitions are on the <a href="index.html">two-season recap</a>.</p>
+  <summary>How to read this and what each measure means</summary>
+  <p>Every number comes from league-only games (both players on the league roster) across S1, S2, GPB Spring Training and Base Game + QoL. The bar shows where the player ranks among the league's players: a longer bar is better, whether better means higher (like wRC+) or lower (like strikeout rate). Green is top four, red is bottom four. For strikes taken, more counts as better. Steal success is only ranked for players with 10 or more attempts. Runs allowed per 9 counts every run because the game treats all runs as earned.</p>
+  <dl class="pr-defs">
+    <dt>Batting</dt>
+    <dd><b>wRC+</b> Runs a hitter creates, scaled so 100 is league average and 120 is 20% better. Each way of reaching base is weighted by how many runs it is worth in this league.</dd>
+    <dd><b>OPS+</b> On-base plus slugging, scaled so 100 is league average.</dd>
+    <dd><b>Batting average, on-base %, slugging, home runs</b> The standard batting stats, from league games.</dd>
+    <dd><b>Burned stars</b> Share of star swings that didn't produce a hit: misses, fouls and outs.</dd>
+    <dd><b>Star swings missed / fouled off</b> Share of star swings that missed the ball, or were hit foul.</dd>
+    <dd><b>Star contact nice or perfect</b> When a star swing made contact, how often it was nice or perfect rather than sour.</dd>
+    <dd><b>Star swings per game</b> How many star swings the player takes in an average game.</dd>
+    <dt>Plate approach</dt>
+    <dd><b>Strikeout rate</b> Strikeouts per plate appearance.</dd>
+    <dd><b>Chase rate</b> Share of pitches outside the strike zone that the batter swung at.</dd>
+    <dd><b>Strikes taken</b> Share of pitches in the strike zone that the batter let go by.</dd>
+    <dd><b>Whiff rate</b> Share of swings that missed the ball.</dd>
+    <dd><b>Contact on strikes swung at</b> When the batter swung at a strike, how often they hit it.</dd>
+    <dd><b>First-pitch balls taken</b> Of first pitches outside the zone, how many the batter let go.</dd>
+    <dd><b>Balls taken before two strikes</b> Of pitches outside the zone at 0 or 1 strikes, how many the batter let go.</dd>
+    <dd><b>Two-strike balls taken</b> Of pitches outside the zone with two strikes, how many the batter let go.</dd>
+    <dd><b>Two-strike adjustment</b> Two-strike balls taken minus balls taken before two strikes. Positive means the batter tightens up with two strikes.</dd>
+    <dt>Contact &amp; positioning</dt>
+    <dd><b>Contact lined up</b> Share of contact where the ball was close enough to the batter, side to side, for nice or perfect contact. Shown overall and for slap and charge swings.</dd>
+    <dd><b>Perfect contact / sour contact</b> Share of contact that was perfect, or sour (jammed).</dd>
+    <dd><b>Average ball power</b> The game's own exit-speed number, averaged over contact.</dd>
+    <dd><b>Hit rate on contact</b> Share of swings that made contact and became hits.</dd>
+    <dd><b>Depth in box</b> The batter's average front-to-back spot in the box. Higher is farther up.</dd>
+    <dt>Pitching</dt>
+    <dd><b>Runs allowed per 9</b> Runs allowed per nine innings. Used instead of ERA because the game counts every run as earned.</dd>
+    <dd><b>WHIP</b> Walks and hits allowed per inning.</dd>
+    <dd><b>Strikeout rate</b> Strikeouts per batter faced.</dd>
+    <dd><b>Misses induced</b> Share of swings against the pitcher that missed.</dd>
+    <dd><b>Called strikes + whiffs (CSW)</b> Share of pitches that were a strike taken without a swing or a swing and miss.</dd>
+    <dd><b>Called strikes</b> Share of pitches that were strikes taken without a swing.</dd>
+    <dd><b>Chases induced</b> Share of the pitcher's pitches outside the zone that batters swung at.</dd>
+    <dd><b>Jams induced</b> Share of contact against the pitcher that was sour.</dd>
+    <dd><b>Hit rate allowed on contact</b> Share of contact against the pitcher that became hits. Lower is better.</dd>
+    <dd><b>First-pitch strikes</b> Share of first pitches that were strikes (in the zone, swung at or hit).</dd>
+    <dt>Clutch &amp; value</dt>
+    <dd><b>Win probability added</b> How much each plate appearance moved the chance of winning, as a batter and a pitcher, added up. +10 means plays worth about ten extra wins.</dd>
+    <dd><b>Runs added batting / runs saved pitching</b> Runs above or below average, from how each plate appearance changed the expected runs in the inning (RE24).</dd>
+    <dd><b>Late &amp; close OPS</b> OPS in the final scheduled inning or later with the score within a run.</dd>
+    <dd><b>Walk-offs</b> Home wins that ended in the bottom half by four runs or fewer.</dd>
+    <dd><b>Comeback wins</b> Wins after trailing by three or more runs.</dd>
+    <dt>Record &amp; baserunning</dt>
+    <dd><b>Win %, run differential, league games</b> Record and experience in league games.</dd>
+    <dd><b>Stolen bases</b> Steal attempts (on pitches the batter didn't hit) where the runner reached the next base.</dd>
+    <dd><b>Steal success</b> Stolen ÷ (stolen + caught), for players with 10 or more attempts.</dd>
+    <dd><b>Steal attempts per game</b> How often the player tries to steal in an average game.</dd>
+  </dl>
 </details>
 
 </div>
