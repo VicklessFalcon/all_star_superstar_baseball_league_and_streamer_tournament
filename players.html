@@ -65,8 +65,6 @@
   <div class="pr-card"><h2 class="pr-h">Most room to grow</h2><p class="pr-sub">The measures where this player ranks lowest.</p><ul class="pr-list" data-draw="worst"></ul></div>
 </div>
 
-<div class="pr-card"><h2 class="pr-h">What to work on</h2><ul class="pr-list" data-draw="notes"></ul></div>
-
 <div class="pr-cats">
   <div class="pr-card"><h2 class="pr-h">Batting</h2><div data-draw="cat" data-cat="Batting"></div></div>
   <div class="pr-card"><h2 class="pr-h">Plate approach</h2><div data-draw="cat" data-cat="Plate approach"></div></div>
@@ -78,14 +76,14 @@
 
 <details class="pr-foot">
   <summary>How to read this</summary>
-  <p>Every number comes from league-only games (both players on the ASSBLAST roster) across ASSBLAST, ASSBLAST2, GPB Spring Training and Base Game + QoL. The bar shows where the player ranks among the league's players: a longer bar is better, whether better means higher (like wRC+) or lower (like strikeout rate). Green is top four, red is bottom four. For strikes taken, more counts as better. Steal success is only ranked for players with 10 or more attempts. Runs allowed per 9 counts every run because the game treats all runs as earned. The coaching notes were written from these numbers. Full definitions are on the <a href="index.html">two-season recap</a>.</p>
+  <p>Every number comes from league-only games (both players on the ASSBLAST roster) across ASSBLAST, ASSBLAST2, GPB Spring Training and Base Game + QoL. The bar shows where the player ranks among the league's players: a longer bar is better, whether better means higher (like wRC+) or lower (like strikeout rate). Green is top four, red is bottom four. For strikes taken, more counts as better. Steal success is only ranked for players with 10 or more attempts. Runs allowed per 9 counts every run because the game treats all runs as earned. Full definitions are on the <a href="index.html">two-season recap</a>.</p>
 </details>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
-window.DASH_SOURCES = { ranks: 'data/report/ranks.json', profile: 'data/report/profile.json', notes: 'data/report/notes.json' };
+window.DASH_SOURCES = { ranks: 'data/report/ranks.json', profile: 'data/report/profile.json' };
 window.DASH_PARAMS = { player: 'GrandPooBear' };
 </script>
 <script src="assets/dash.js"></script>
@@ -174,12 +172,6 @@ window.DASH_PARAMS = { player: 'GrandPooBear' };
   }
   dash.draw('best', (el) => topList(el, true));
   dash.draw('worst', (el) => topList(el, false));
-  dash.draw('notes', (el) => {
-    const r = dash.data('notes'); el.replaceChildren(); if (r.status !== 'ok') return;
-    const rows = r.data.filter((d) => d.player === who()).sort((a, b) => a.n - b.n);
-    if (!rows.length) { const li = document.createElement('li'); li.textContent = 'No notes yet.'; el.appendChild(li); return; }
-    rows.forEach((d) => { const li = document.createElement('li'); li.textContent = d.note; el.appendChild(li); });
-  });
 })();
 </script>
 </body>
