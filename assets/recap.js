@@ -93,7 +93,7 @@ document.querySelectorAll('[data-s]').forEach((el) => {
   el.classList.add('dash-skeleton'); if (!el.textContent) el.textContent = '—';
 });
 const { F, status, tip, table, diverge, legend, lines } = window.RW;
-const MODES = [['g_s1', 'Season 1 league mode'], ['g_s2', 'Season 2 league mode'], ['g_spring', 'GPB Spring Training'], ['g_base', 'Base Game + QoL']];
+const MODES = [['g_s1', 'S1'], ['g_s2', 'S2'], ['g_spring', 'GPB Spring Training'], ['g_base', 'Base Game + QoL']];
 dash.draw('lgmode', (el) => legend(el, MODES.map((m, i) => [m[1], i])));
 dash.draw('lgre', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
 dash.draw('lgtm', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
