@@ -1,6 +1,6 @@
 # All-Star Superstar Baseball League and Streamer Tournament
 
-Stats from the first two seasons of the All-Star Superstar Baseball League and Streamer Tournament (ASSBLAST), a Mario Superstar Baseball league played on Project Rio.
+Stats from the first two seasons of the All-Star Superstar Baseball League and Streamer Tournament, a Mario Superstar Baseball league played on Project Rio.
 
 ## The site
 
@@ -11,7 +11,7 @@ Link straight to one player's report by adding their name, for example `players.
 
 ## Where the numbers come from
 
-Every number comes from the Project Rio database and covers league-only games (both players on the league roster) in ASSBLAST, ASSBLAST2, GPB Spring Training and Base Game + QoL, through the end of season 2. The recap's "How these numbers were made" section explains each measure.
+Every number comes from the Project Rio database and covers league-only games (both players on the league roster) in the season 1 and season 2 league modes, GPB Spring Training and Base Game + QoL, through the end of season 2. The recap's "How these numbers were made" section explains each measure.
 
 ## Updating the site
 
