@@ -1,17 +1,20 @@
-# All-Star Superstar Baseball League and Streamer Tournament stats site
+# All-Star Superstar Baseball League and Streamer Tournament
 
-Two pages, no sign-in needed once it's on GitHub Pages:
+Stats from the first two seasons of the All-Star Superstar Baseball League and Streamer Tournament (ASSBLAST), a Mario Superstar Baseball league played on Project Rio.
 
-- `index.html` — the two-season recap
-- `players.html` — player reports with a player dropdown. Link straight to one player with `players.html?player=LilAggy`.
+## The site
 
-All numbers live in `data/` as JSON files. To update the site later, replace those files.
+- **Two-season recap:** https://vicklessfalcon.github.io/all_star_superstar_baseball_league_and_streamer_tournament/
+- **Player reports:** https://vicklessfalcon.github.io/all_star_superstar_baseball_league_and_streamer_tournament/players.html
 
-## Put it on GitHub Pages
+Link straight to one player's report by adding their name, for example `players.html?player=Vswed`.
 
-1. On github.com, click **New repository**. Name it (for example `assb-stats`), set it to **Public**, and create it.
-2. On the new repo's page, click **uploading an existing file**. Drag in everything inside this folder (`index.html`, `players.html`, `README.md`, and the `assets` and `data` folders), then click **Commit changes**.
-3. Go to **Settings → Pages**. Under "Build and deployment", set Source to **Deploy from a branch**, pick the `main` branch and the `/ (root)` folder, and click **Save**.
-4. After a minute or two the site is live at `https://YOUR-USERNAME.github.io/assb-stats/`.
+## Where the numbers come from
 
-Opening `index.html` straight from your computer won't load the data (browsers block that), but it works once it's on GitHub Pages.
+Every number comes from the Project Rio database and covers league-only games (both players on the league roster) in ASSBLAST, ASSBLAST2, GPB Spring Training and Base Game + QoL, through the end of season 2. The recap's "How these numbers were made" section explains each measure.
+
+## Updating the site
+
+All the numbers live in the `data/` folder as JSON files (`data/report/` for the player reports). To update the site, replace those files and commit. GitHub Pages republishes within a couple of minutes; refresh with Ctrl+F5 if you still see the old version.
+
+The pages themselves are `index.html` and `players.html`, with shared styles and scripts in `assets/`.
