@@ -98,8 +98,8 @@
 
 <section class="rw-ch" id="contact">
   <p class="rw-num">06 · Contact quality and timing</p>
-  <h2 class="rw-h">GrandPooBear squares it up most often</h2>
-  <p class="rw-p">GrandPooBear has the highest perfect-contact rate (<b data-s="players" data-w="name=GrandPooBear" data-f="perfect" data-t="pct"></b>) on swings that made contact. Andy has the lowest sour rate (<b data-s="players" data-w="name=Andy" data-f="sour" data-t="pct"></b>), and Vswed hits the ball hardest on average (<b data-s="players" data-w="name=Vswed" data-f="power" data-t="d1"></b> ball power). Timing explains a lot. A slap swing does best when it connects on frames 4 to 7, and a charge swing hits the most home runs late, on frame 8.</p>
+  <h2 class="rw-h">Andy squares it up most often</h2>
+  <p class="rw-p">Andy squares the ball up most often: <b data-s="players" data-w="name=Andy" data-f="perfect+nice" data-t="pct"></b> of his contact is nice or perfect, the best in the league. GrandPooBear has the highest perfect-contact rate alone (<b data-s="players" data-w="name=GrandPooBear" data-f="perfect" data-t="pct"></b>), and Vswed hits the ball hardest on average (<b data-s="players" data-w="name=Vswed" data-f="power" data-t="d1"></b> ball power). Timing explains a lot. A slap swing does best when it connects on frames 4 to 7, and a charge swing hits the most home runs late, on frame 8.</p>
   <div class="rw-two">
     <div class="rw-card rw-tw">
       <table class="rw-table"><thead><tr><th>Player</th><th>Nice + perfect</th><th>Perfect</th><th>Nice</th><th>Sour</th><th>Avg power</th><th>Hit rate</th></tr></thead><tbody data-draw="cttable"></tbody></table>
@@ -114,7 +114,7 @@
   <p class="rw-p">League players took <b data-s="league" data-f="star_swings"></b> star swings. Only <b data-s="league" data-f="star_hit" data-t="pct"></b> became hits. <b data-s="league" data-f="star_miss" data-t="pct"></b> were burned (missed entirely) and <b data-s="league" data-f="star_nohit" data-t="pct"></b> were fouled off or caught for outs. GrandPooBear and star0chris burn the fewest, missing only <b data-s="players" data-w="name=GrandPooBear" data-f="star_miss" data-t="pct"></b> of the time, and GrandPooBear turns the most into hits (<b data-s="players" data-w="name=GrandPooBear" data-f="star_hit" data-t="pct"></b>). Andy squares up his star swings best, with <b data-s="players" data-w="name=Andy" data-f="star_good" data-t="pct"></b> of his contact nice or perfect, but fouls off <b data-s="players" data-w="name=Andy" data-f="star_foul" data-t="pct"></b>. DGR_Dave (<b data-s="players" data-w="name=DGR_Dave" data-f="star_miss" data-t="pct"></b>) and CJya (<b data-s="players" data-w="name=CJya" data-f="star_miss" data-t="pct"></b>) burn the most. Lightorias has the lowest hit rate (<b data-s="players" data-w="name=Lightorias" data-f="star_hit" data-t="pct"></b>), yet his <b data-s="players" data-w="name=Lightorias" data-f="star_hr"></b> star home runs lead the league.</p>
   <p class="rw-p">Star efficiency counts what each star actually buys: the run value of plate appearances with a star swing, divided by star swings, so extra-base hits count for more and misses and fouls count as stars spent for nothing. The league gets about <b data-s="league" data-f="star_rps" data-t="d2"></b> runs per star swing. DGR_Dave (<b data-s="players" data-w="name=DGR_Dave" data-f="star_rps" data-t="d2"></b>), Phillie (<b data-s="players" data-w="name=Phillie" data-f="star_rps" data-t="d2"></b>) and GrandPooBear (<b data-s="players" data-w="name=GrandPooBear" data-f="star_rps" data-t="d2"></b>) get the most; Captain Domo, LilAggy and Wavy get the least, at 0.03 to 0.04. Holding stars isn't the same as using them well: Lightorias and Wavy hold more stars on average than anyone and get little from each one.</p>
   <div class="rw-card rw-tw">
-    <table class="rw-table"><thead><tr><th>Player</th><th>Runs per star swing</th><th class="rw-gs">Hit rate</th><th>Burned (missed)</th><th>Fouled off or caught for outs</th><th class="rw-gs">Nice or perfect contact</th><th>Per game</th><th>HR</th></tr></thead><tbody data-draw="startable"></tbody></table>
+    <table class="rw-table"><thead><tr><th>Player</th><th>Runs per star swing</th><th>Per game</th><th class="rw-gs">Hit rate</th><th>Burned (missed)</th><th>Fouled off or caught for outs</th><th class="rw-gs">Nice or perfect contact</th><th>HR</th></tr></thead><tbody data-draw="startable"></tbody></table>
   </div>
 </section>
 
@@ -224,6 +224,6 @@
 window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261208k"></script>
+<script src="assets/recap.js?v=20261208l"></script>
 </body>
 </html>
