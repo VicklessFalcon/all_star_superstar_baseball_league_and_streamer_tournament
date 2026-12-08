@@ -121,17 +121,30 @@ dash.draw('v', (el) => {
 });
 
 const CHAMP = { 'Season 1': 'star0chris', 'Season 2': 'GrandPooBear' };
+// Color against the table's own league average (games-weighted over its rows); win % against .500.
+// cuts: how far from average a value must be before it gets green (better) or orange (worse)
+const CUTS = { Wpct: [0.05, 1], rpg: [0.5, 1], rapg: [0.5, -1], OPS: [0.04, 1], RA9: [0.75, -1], AVG: [0.015, 1], OBP: [0.015, 1], SLG: [0.03, 1], Kpct: [1.5, -1], WHIP: [0.15, -1], pKpct: [1.5, 1] };
+function avgCols(cols, id, filter) {
+  const r = dash.data(id); if (r.status !== 'ok') return cols;
+  const rows = filter ? r.data.filter(filter) : r.data; const G = rows.reduce((s, d) => s + d.G, 0);
+  return cols.map((c) => {
+    if (!c.k || !CUTS[c.k] || c.cls) return c;
+    const [cut, dir] = CUTS[c.k]; const mid = c.k === 'Wpct' ? 0.5 : rows.reduce((s, d) => s + d[c.k] * d.G, 0) / G;
+    return Object.assign({}, c, { cls: (d) => (d[c.k] == null ? '' : (d[c.k] - mid) * dir >= cut ? 'rw-good' : (d[c.k] - mid) * dir <= -cut ? 'rw-bad' : '') });
+  });
+}
 const stCols = [{ get: (d) => (CHAMP[d.era] === d.name ? d.name + ' 🏆' : d.name) }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'rpg', f: F.d2 }, { k: 'rapg', f: F.d2 },
   { k: 'prep_G' }, { get: (d) => `${d.off_W}–${d.off_L}` }, { k: 'OPS', f: F.avg }, { k: 'RA9', f: F.d2 }];
-dash.draw('s1table', (el) => table(el, 'eras', stCols, (d) => d.era === 'Season 1'));
-dash.draw('s2table', (el) => table(el, 'eras', stCols, (d) => d.era === 'Season 2'));
+const s1 = (d) => d.era === 'Season 1', s2 = (d) => d.era === 'Season 2';
+dash.draw('s1table', (el) => table(el, 'eras', avgCols(stCols, 'eras', s1), s1));
+dash.draw('s2table', (el) => table(el, 'eras', avgCols(stCols, 'eras', s2), s2));
 
-dash.draw('coretable', (el) => table(el, 'players', [
+dash.draw('coretable', (el) => table(el, 'players', avgCols([
   { k: 'name' }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'rpg', f: F.d2 }, { k: 'rapg', f: F.d2 },
   { k: 'AVG', f: F.avg }, { k: 'OBP', f: F.avg }, { k: 'SLG', f: F.avg }, { k: 'OPS', f: F.avg },
   { k: 'OPSp', cls: (d) => (d.OPSp >= 105 ? 'rw-good' : d.OPSp <= 95 ? 'rw-bad' : '') }, { k: 'HR' }, { k: 'Kpct', f: F.pct },
   { k: 'RA9', f: F.d2 }, { k: 'WHIP', f: F.d2 }, { k: 'pKpct', f: F.pct }
-]));
+], 'players')));
 
 dash.draw('games', (el) => {
   const r = status(el, 'players'); if (!r) return;
@@ -317,7 +330,7 @@ dash.draw('fieldtable', (el) => {
   const r = dash.data('fielding'); const lg = r.status === 'ok' ? r.data.find((d) => d.name === 'League') : null;
   const c = (k, hi, cut) => (d) => (d.name === 'League' ? '' : rel(d, lg, k, hi, cut));
   table(el, 'fielding', [{ k: 'name' }, { k: 'oae', f: F.signed }, { k: 'oae100', f: F.s1, cls: (d) => (d.name === 'League' ? '' : d.oae100 >= 1 ? 'rw-good' : d.oae100 <= -1 ? 'rw-bad' : '') }, { k: 'wall_jump_outs', f: F.int }, { k: 'dp_rate', f: F.pct, cls: c('dp_rate', true, 3) }, { k: 'fc_pg', f: F.d2, cls: c('fc_pg', false, 0.05) }, { k: 'bunt_hit_rate', f: F.pct, cls: c('bunt_hit_rate', false, 4) }, { k: 'y_bunt', f: F.pct, cls: c('y_bunt', true, 10) },
-    { k: 'x_bunt', f: F.pct, cls: (d) => (d.name === 'League' ? '' : d.x_bunt >= 5 && d.x_bunt <= 10 ? 'rw-good' : d.x_bunt < 2 || d.x_bunt > 15 ? 'rw-bad' : '') }, { k: 'mfs', f: F.pct, cls: c('mfs', true, 3) }]);
+    { k: 'x_bunt', f: F.pct }, { k: 'mfs', f: F.pct }]);
   const last = el.lastElementChild; if (last) last.style.fontWeight = '600';
 });
 
