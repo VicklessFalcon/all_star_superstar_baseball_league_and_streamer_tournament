@@ -261,13 +261,20 @@ dash.draw('lined', (el) => {
     .on('pointermove', (ev, d) => t.show(ev, [d.name, `Lined up ${F.pct(d.lined_up)}`, `wRC+ ${d.wRCp}`])).on('pointerleave', () => t.hide());
 });
 
-const DEPTH = { 'Z 0.4+ below usual': 'Well back of usual', 'Z 0.1–0.4 below': 'A bit back of usual', 'Usual Z (±0.1)': 'Usual spot', 'Z 0.1–0.4 above': 'A bit forward of usual', 'Z 0.4+ above usual': 'Well forward of usual' };
-dash.draw('depthtable', (el) => table(el, 'depth', [{ k: 'depth', f: (v) => DEPTH[v] || v }, { k: 'pitches', f: F.int }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }, { k: 'perfect', f: F.pct }, { k: 'hit', f: F.pct }, { k: 'foul', f: F.pct }, { k: 'frame', f: F.d2 }]));
-
-dash.draw('postable', (el) => table(el, 'positioning', [
+// Section 08: color each column against the players' own average; dir 1 = higher is better, -1 = lower is better
+const POSC = { slap_lined: [3, 1], charge_lined: [3.5, 1], x: [0.02, -1], x_sd: [0.02, 1], z: [0.13, 1], z_sd: [0.05, 1], track: [0.05, -1], z_vs_charge: [0.06, -1] };
+function posCols(cols) {
+  const r = dash.data('positioning'); if (r.status !== 'ok') return cols;
+  return cols.map((c) => {
+    if (!POSC[c.k]) return c;
+    const [cut, dir] = POSC[c.k]; const mid = d3.mean(r.data, (d) => d[c.k]);
+    return Object.assign({}, c, { cls: (d) => (d[c.k] == null ? '' : (d[c.k] - mid) * dir >= cut ? 'rw-good' : (d[c.k] - mid) * dir <= -cut ? 'rw-bad' : '') });
+  });
+}
+dash.draw('postable', (el) => table(el, 'positioning', posCols([
   { k: 'name' }, { k: 'lined_up', f: F.pct, cls: (d) => (d.lined_up >= 63 ? 'rw-good' : d.lined_up < 57 ? 'rw-bad' : '') }, { k: 'slap_lined', f: F.pct }, { k: 'charge_lined', f: F.pct },
-  { k: 'x', f: F.d2 }, { k: 'x_sd', f: F.d2 }, { k: 'z', f: F.d2 }, { k: 'z_sd', f: F.d2 }, { k: 'track', f: F.d2 }, { k: 'z_vs_charge', f: (v) => d3.format('+.2f')(v) }, { k: 'wRCp' }
-]));
+  { k: 'x', f: F.d2 }, { k: 'x_sd', f: F.d2 }, { k: 'z', f: F.d2 }, { k: 'z_sd', f: F.d2 }, { k: 'track', f: F.d2 }, { k: 'z_vs_charge', f: (v) => d3.format('+.2f')(v) }
+])));
 
 const PT = ['Curve', 'Perfect charge', 'Slider', 'Changeup'];
 dash.draw('ptplayer', (el) => {
