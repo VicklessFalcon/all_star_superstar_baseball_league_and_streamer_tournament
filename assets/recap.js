@@ -294,10 +294,11 @@ dash.draw('ptplayer', (el) => {
 });
 dash.draw('pttable', (el) => table(el, 'pitch_types', [{ k: 'pitch' }, { k: 'n', f: F.int }, { k: 'share', f: F.pct }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }]));
 
-dash.draw('tbtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'top_captain' }, { k: 'cap_G' }, { get: (d) => `${d.cap_W}–${d.cap_L}` }, { k: 'characters' }, { k: 'sos', f: F.avg }]));
 
-dash.draw('charusage', (el) => table(el, 'char_usage', [{ k: 'char' }, { k: 'appearances', f: F.int }, { k: 'games_pct', f: F.d2 },
-  { k: 'win_pct', f: F.avg, cls: (d) => (d.win_pct >= 0.55 ? 'rw-good' : d.win_pct <= 0.45 ? 'rw-bad' : '') }, { k: 'superstar', f: F.int }, { k: 'superstar_pct', f: F.frac }],
+const wcls = (v) => (v == null ? '' : v >= 0.55 ? 'rw-good' : v <= 0.45 ? 'rw-bad' : '');
+dash.draw('charusage', (el) => table(el, 'char_usage', [{ k: 'char' }, { k: 'appearances', f: F.int }, { k: 'win_pct', f: F.avg, cls: (d) => wcls(d.win_pct) },
+  { k: 'captain', f: F.int }, { get: (d) => (d.captain ? d.captain_wins / d.captain : null), f: F.avg, cls: (d) => (d.captain >= 20 ? wcls(d.captain_wins / d.captain) : '') },
+  { k: 'superstar', f: F.int }, { k: 'superstar_pct', f: F.frac, cls: (d) => (d.superstar_pct - 0.034 >= 0.02 ? 'rw-good' : d.superstar_pct - 0.034 <= -0.02 ? 'rw-bad' : '') }],
   null, (a, b) => b.appearances - a.appearances));
 
 function heat(td, p) {

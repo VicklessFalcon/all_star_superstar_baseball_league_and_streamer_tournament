@@ -136,21 +136,17 @@
   <h2 class="rw-h">Almost everything is a curve, except for CJya</h2>
   <p class="rw-p">Curves are <b data-s="pitch_types" data-w="pitch=Curve" data-f="share" data-t="pct"></b> of league pitches. CJya throws a charge pitch, slider or changeup <b data-s="players" data-w="name=CJya" data-f="charge_share" data-t="pct"></b> of the time, more than twice anyone else. Changeups are rare but hitters chase them <b data-s="pitch_types" data-w="pitch=Changeup" data-f="chase" data-t="pct"></b> of the time out of the zone and miss on <b data-s="pitch_types" data-w="pitch=Changeup" data-f="whiff" data-t="pct"></b> of swings.</p>
   <div class="rw-card rw-tw"><p class="rw-sub">Each pitcher by pitch type · sorted by curve share</p>
-    <table class="rw-table rw-hm"><thead><tr><th></th><th colspan="4" class="rw-cg">Curve</th><th colspan="4" class="rw-cg">Perfect charge</th><th colspan="4" class="rw-cg">Slider</th><th colspan="4" class="rw-cg">Changeup</th></tr><tr><th>Pitcher</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th></tr></thead><tbody data-draw="ptplayer"></tbody></table>
+    <table class="rw-table rw-hm"><thead><tr><th></th><th colspan="4" class="rw-cg">Curve</th><th colspan="4" class="rw-cg">Perfect charge</th><th colspan="4" class="rw-cg">Slider (non-perfect charge)</th><th colspan="4" class="rw-cg">Changeup</th></tr><tr><th>Pitcher</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th></tr></thead><tbody data-draw="ptplayer"></tbody></table>
     <p class="rw-note">Share is of that pitcher's own pitches. Chase and whiff are green or orange when 3 points or more from the league for that pitch. Fewer than 30 pitches of a type is greyed out. Star pitches are left out (2 to 21 per player).</p></div>
 </section>
 
 <section class="rw-ch" id="teams">
-  <p class="rw-num">10 · Team building</p>
-  <h2 class="rw-h">Birdo is the most common captain. The top three win with whoever they pick.</h2>
-  <p class="rw-p">Four players lean on Birdo as captain most often. Phillie went <b data-s="players" data-w="name=Phillie" data-f="cap_W"></b>–<b data-s="players" data-w="name=Phillie" data-f="cap_L"></b> with Birdo, while Xwater went <b data-s="players" data-w="name=Xwater" data-f="cap_W"></b>–<b data-s="players" data-w="name=Xwater" data-f="cap_L"></b>. CJya has used the most different characters (<b data-s="players" data-w="name=CJya" data-f="characters"></b>), LilAggy the fewest (<b data-s="players" data-w="name=LilAggy" data-f="characters"></b>: the same lineup every game). Strength of schedule is opponents' average win rate: CJya's (<b data-s="players" data-w="name=CJya" data-f="sos" data-t="avg"></b>) is nearly as tough as GrandPooBear's, because CJya played the big three so often.</p>
-  <div class="rw-card rw-tw">
-    <table class="rw-table"><thead><tr><th>Player</th><th>Main captain</th><th>Games</th><th>Record</th><th>Characters used</th><th>Opp. win %</th></tr></thead><tbody data-draw="tbtable"></tbody></table>
-  </div>
-  <p class="rw-p">Noki is on the field more than any other character: with its colors combined, a team fields <b data-s="char_usage" data-w="char=Noki" data-f="games_pct" data-t="d2"></b> Nokis per game on average. Bowser Jr and Koopa get superstar selected most often when they're rostered (<b data-s="char_usage" data-w="char=Bowser%20Jr" data-f="superstar_pct" data-t="frac"></b> and <b data-s="char_usage" data-w="char=Koopa" data-f="superstar_pct" data-t="frac"></b> of their games), and Mario is close behind.</p>
+  <p class="rw-num">10 · Characters</p>
+  <h2 class="rw-h">Every character and how much they play</h2>
+  <p class="rw-p">Noki is on the field more than any other character once its colors are combined, with <b data-s="char_usage" data-w="char=Noki" data-f="appearances" data-t="int"></b> appearances. Bowser Jr and Koopa get superstar selected most often when they're rostered (<b data-s="char_usage" data-w="char=Bowser%20Jr" data-f="superstar_pct" data-t="frac"></b> and <b data-s="char_usage" data-w="char=Koopa" data-f="superstar_pct" data-t="frac"></b> of their games), and Mario is close behind.</p>
   <div class="rw-card rw-tw"><p class="rw-sub">Every character · sorted by appearances</p>
-    <table class="rw-table"><thead><tr><th>Character</th><th>Appearances</th><th>Per team-game</th><th>Team win %</th><th class="rw-gs">Superstar selected</th><th>Superstar %</th></tr></thead><tbody data-draw="charusage"></tbody></table>
-    <p class="rw-note">An appearance is one character on one team's roster in one league game; colors of the same character (Toads, Nokis, Shy Guys and so on) are combined, so a roster with two Nokis counts twice. Superstar selected depends heavily on the ruleset: S1 had none, and 22 Base Game + QoL team-games had all nine characters set as superstars. Team win % is green at .550 or better and orange at .450 or worse.</p></div>
+    <table class="rw-table"><thead><tr><th>Character</th><th>Appearances</th><th>Team win %</th><th class="rw-gs">Captain</th><th>Captain win %</th><th class="rw-gs">Superstar selected</th><th>Superstar %</th></tr></thead><tbody data-draw="charusage"></tbody></table>
+    <p class="rw-note">An appearance is one character on one team's roster in one league game; colors of the same character (Toads, Nokis, Shy Guys and so on) are combined, so a roster with two Nokis counts twice. Superstar selected depends heavily on the ruleset: S1 had none, and 22 Base Game + QoL team-games had all nine characters set as superstars. Win % is green at .550 or better and orange at .450 or worse (captain win % only with 20+ games as captain). Superstar % is green or orange when 2 points or more from the league's 3.4%.</p></div>
 </section>
 
 <section class="rw-ch" id="experience">
@@ -223,6 +219,6 @@
 window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261208p"></script>
+<script src="assets/recap.js?v=20261208q"></script>
 </body>
 </html>
