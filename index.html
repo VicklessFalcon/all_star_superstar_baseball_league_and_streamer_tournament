@@ -192,9 +192,9 @@
   <p class="rw-p">Nearly all of that gap comes from three characters. With Bowser, the league slugs <b data-s="char_compare" data-w="name=Bowser" data-f="lg_SLG" data-t="avg"></b> against <b data-s="char_compare" data-w="name=Bowser" data-f="so_SLG" data-t="avg"></b> in competitive play and strikes out <b data-s="char_compare" data-w="name=Bowser" data-f="lg_K" data-t="pct"></b> of the time against <b data-s="char_compare" data-w="name=Bowser" data-f="so_K" data-t="pct"></b>. Petey (<b data-s="char_compare" data-w="name=Petey" data-f="d_SLG" data-t="signedavg"></b>) and the Bros (<b data-s="char_compare" data-w="name=Bro" data-f="d_SLG" data-t="signedavg"></b>) hit for about the same average as the pros but with a third less power. Those three are where practice on charge swings would pay off most. Contact and small-ball characters such as Mario, Daisy, Toadsworth and Wario out-hit their competitive numbers.</p>
   <div class="rw-card"><p class="rw-sub">Slugging gap: league minus competitive Superstars Off</p><div class="rw-chart" data-draw="slggap"></div></div>
   <div class="rw-card rw-tw">
-    <table class="rw-table"><thead><tr><th>Character</th><th>League AVG</th><th>League SLG</th><th>League HR %</th><th>League usage</th><th class="rw-gs">Comp AVG</th><th>Comp SLG</th><th>Comp HR %</th><th>Comp usage</th><th class="rw-gs">AVG gap</th><th>SLG gap</th></tr></thead><tbody data-draw="cctable"></tbody></table>
+    <table class="rw-table"><thead><tr><th>Character</th><th>League AVG</th><th>League SLG</th><th>League HR %</th><th class="rw-gs">Comp AVG</th><th>Comp SLG</th><th>Comp HR %</th><th class="rw-gs">AVG gap</th><th>SLG gap</th></tr></thead><tbody data-draw="cctable"></tbody></table>
   </div>
-  <p class="rw-p">Usage is the share of teams that rostered the character. Goomba, Baby Mario, Baby Luigi and Paragoomba have small samples in one or both pools, so read their gaps loosely.</p>
+  <p class="rw-p">League AVG is green when it is .030 or more above the league's overall average and orange when it is .030 or more below. Goomba, Baby Mario, Baby Luigi and Paragoomba have small samples in one or both pools, so read their gaps loosely.</p>
 </section>
 
 <details class="rw-foot" id="notes">
@@ -209,7 +209,7 @@
     <li>Batter positioning uses the bat position the game logs on each pitch (X side to side, Z depth), in the game's own units; a higher Z is farther up in the box. Ball offset is the ball's X at contact minus the batter's X; “lined up” means an offset above −0.3, where contact is nice or perfect. Depth compared with usual uses each batter's own average Z.</li>
     <li>Most exciting games: the sum of the absolute change in win probability on every plate appearance, from the same win-probability model as WPA, for S1 and S2 games with complete play logs (415 games). A lead change is the lead passing from one team to the other; a tie is the game being tied up.</li>
     <li>Fielding: credited to the player whose team was in the field. Outs above expected uses a model trained on every league fair ball (landing spot, hang time, height, power and angles), scored on games it was not trained on. Double-play chances are ground balls with a runner on first and fewer than two outs. Fielder's choices are fair balls that were not hits where the batter reached and a runner was put out. MFS is the share of fielded fair balls where the user manually switched fielders. Pitcher select is the share of fielded bunts where the user pressed Y to take the pitcher; catcher select is the same for X and the catcher.</li>
-    <li>Character comparison: league games against every S11–S15 Superstars Off game (not the Hazards modes), batting by character with variants combined (all Toads, Shy Guys, Bros, Magikoopas, Dry Bones, Piantas, Nokis, both Koopas and both Paratroopas). Batting average and slugging per at-bat; usage is the share of teams that rostered the character.</li>
+    <li>Character comparison: league games against every S11–S15 Superstars Off game (not the Hazards modes), batting by character with variants combined (all Toads, Shy Guys, Bros, Magikoopas, Dry Bones, Piantas, Nokis, both Koopas and both Paratroopas). Batting average and slugging per at-bat.</li>
     <li>Steals come from the runner log: a runner marked as stealing (normal or perfect) on a pitch the batter didn't hit, walk and hit-by-pitch pitches excluded. Caught means the runner was out on that pitch. Stolen means the runner reached a later base on that pitch (home included) or was on a later base at the next pitch; back to base means they were on the same base at the next pitch. Inning ended means the third out came on that pitch from something else, usually strike three on the batter and sometimes another runner thrown out, so the steal never finished. Scramble means the inning went on but the runner isn't in the next pitch's log, without being recorded as safe or out. Success is stolen ÷ (stolen + caught). Runners who take off on a pitch that is put in play aren't counted. Comebacks count wins after trailing by three or more runs.</li>
   </ul>
 </details>
@@ -221,6 +221,6 @@
 window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261208a"></script>
+<script src="assets/recap.js?v=20261208b"></script>
 </body>
 </html>
