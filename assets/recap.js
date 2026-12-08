@@ -376,7 +376,13 @@ dash.draw('counttable', (el) => {
   });
 });
 
-dash.draw('startable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'star_swings', f: F.int }, { k: 'star_pg', f: F.d1 }, { k: 'star_miss', f: F.pct }, { k: 'star_nohit', f: F.pct }, { k: 'star_hit', f: F.pct, cls: (d) => (d.star_hit >= 44 ? 'rw-good' : d.star_hit <= 36 ? 'rw-bad' : '') }, { k: 'star_rps', f: F.d2, cls: (d) => (d.star_rps >= 0.15 ? 'rw-good' : d.star_rps <= 0.06 ? 'rw-bad' : '') }, { k: 'star_good', f: F.pct }, { k: 'star_hr' }]));
+dash.draw('startable', (el) => {
+  const L = dash.data('league'), P = dash.data('players'); let lg = null;
+  if (L.status === 'ok' && P.status === 'ok') lg = Object.assign({}, L.data[0], { star_pg: P.data.reduce((s, d) => s + d.star_pg, 0) / P.data.length });
+  table(el, 'players', [{ k: 'name' }, { k: 'star_rps', f: F.d2, cls: (d) => rel(d, lg, 'star_rps', true, 0.04) }, { k: 'star_hit', f: F.pct, cls: (d) => rel(d, lg, 'star_hit', true, 3) },
+    { k: 'star_miss', f: F.pct, cls: (d) => rel(d, lg, 'star_miss', false, 3) }, { k: 'star_nohit', f: F.pct, cls: (d) => rel(d, lg, 'star_nohit', false, 3) }, { k: 'star_good', f: F.pct, cls: (d) => rel(d, lg, 'star_good', true, 3) },
+    { k: 'star_pg', f: F.d1, cls: (d) => rel(d, lg, 'star_pg', true, 0.5) }, { k: 'star_hr' }], null, (a, b) => b.star_rps - a.star_rps);   // sorted by runs per star swing
+});
 
 dash.draw('slggap', (el) => diverge(el, 'char_compare', { base: 0, value: (d) => d.d_SLG, text: (d) => F.signedavg(d.d_SLG), aria: 'Slugging gap between league play and competitive Superstars Off for each character', tip: (d) => [d.name, `League SLG ${F.avg(d.lg_SLG)} · Comp ${F.avg(d.so_SLG)}`, `League AVG ${F.avg(d.lg_AVG)} · Comp ${F.avg(d.so_AVG)}`, `HR per AB ${F.pct(d.lg_HR)} vs ${F.pct(d.so_HR)}`, `${F.int(d.lg_AB)} league at-bats`] }));
 dash.draw('cctable', (el) => { const pools = dash.data('char_pools'); const lgp = pools.status === 'ok' ? pools.data.find((p) => p.pool === 'League') : null; table(el, 'char_compare', [
