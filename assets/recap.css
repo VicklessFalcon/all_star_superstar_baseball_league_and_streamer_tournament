@@ -45,3 +45,8 @@
 .rw-foot summary{color:var(--color-fg)}
 .rw-foot ul{padding-left:1.2em}
 @media print{.rw-ch{break-before:page}}
+
+.rw-seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rw-seg button{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.rw-seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-panel);border-color:var(--color-fg)}
+.rw-note{margin:8px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.4}

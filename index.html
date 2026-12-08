@@ -6,7 +6,7 @@
 <title>All-Star Superstar Baseball League and Streamer Tournament · Two-Season Recap</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
 <link rel="stylesheet" href="assets/theme.css?v=20261208a">
-<link rel="stylesheet" href="assets/recap.css?v=20261208a">
+<link rel="stylesheet" href="assets/recap.css?v=20261208b">
 </head>
 <body>
 <nav class="site-nav"><a class="on" href="index.html">Two-season recap</a><a href="players.html">Player reports</a></nav>
@@ -136,8 +136,9 @@
   <h2 class="rw-h">Almost everything is a curve, except for CJya</h2>
   <p class="rw-p">Curves are <b data-s="pitch_types" data-w="pitch=Curve" data-f="share" data-t="pct"></b> of league pitches. CJya throws a charge pitch, slider or changeup <b data-s="players" data-w="name=CJya" data-f="charge_share" data-t="pct"></b> of the time, more than twice anyone else. Changeups are rare but hitters chase them <b data-s="pitch_types" data-w="pitch=Changeup" data-f="chase" data-t="pct"></b> of the time out of the zone and miss on <b data-s="pitch_types" data-w="pitch=Changeup" data-f="whiff" data-t="pct"></b> of swings.</p>
   <div class="rw-two">
-    <div class="rw-card rw-tw"><p class="rw-sub">League-wide by pitch type</p>
-      <table class="rw-table"><thead><tr><th>Pitch</th><th>Pitches</th><th>Share</th><th>In zone</th><th>Chase</th><th>Whiff</th></tr></thead><tbody data-draw="pttable"></tbody></table></div>
+    <div class="rw-card rw-tw"><p class="rw-sub">Each pitcher by pitch type</p><div class="rw-seg" data-draw="ptpick"></div>
+      <table class="rw-table"><thead><tr><th>Pitcher</th><th>Pitches</th><th>Share</th><th>In zone</th><th>Chase</th><th>Whiff</th></tr></thead><tbody data-draw="ptplayer"></tbody></table>
+      <p class="rw-note">Share is of that pitcher's own pitches. Chase and whiff are green or orange when 3 points or more from the league for that pitch; under 30 pitches is greyed out.</p></div>
     <div class="rw-card"><p class="rw-sub">Share of pitches that aren't curves</p><div class="rw-chart" data-draw="mix"></div></div>
   </div>
 </section>
@@ -221,9 +222,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
-window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting'].map((id) => [id, `data/${id}.json`]));
+window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261208m"></script>
+<script src="assets/recap.js?v=20261208n"></script>
 </body>
 </html>

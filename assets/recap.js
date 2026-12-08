@@ -268,6 +268,33 @@ dash.draw('postable', (el) => table(el, 'positioning', [
   { k: 'x', f: F.d2 }, { k: 'x_sd', f: F.d2 }, { k: 'z', f: F.d2 }, { k: 'z_sd', f: F.d2 }, { k: 'track', f: F.d2 }, { k: 'z_vs_charge', f: (v) => d3.format('+.2f')(v) }, { k: 'wRCp' }
 ]));
 
+let PT_PICK = 'Curve';
+dash.draw('ptpick', (el) => {
+  el.replaceChildren(...['Curve', 'Perfect charge', 'Slider', 'Changeup'].map((p) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.setAttribute('aria-pressed', String(p === PT_PICK));
+    b.onclick = () => { PT_PICK = p; drawPT(); };
+    return b;
+  }));
+});
+function drawPT() {
+  document.querySelectorAll('[data-draw="ptpick"] button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === PT_PICK)));
+  document.querySelectorAll('[data-draw="ptplayer"]').forEach((el) => {
+    const r = dash.data('pitch_mix'); el.replaceChildren(); if (r.status !== 'ok') return;
+    const rows = r.data.filter((d) => d.pitch === PT_PICK); const lg = rows.find((d) => d.name === 'League');
+    const ps = rows.filter((d) => d !== lg).sort((a, b) => b.share - a.share).concat(lg ? [lg] : []);
+    ps.forEach((d) => {
+      const tr = document.createElement('tr'); if (d === lg) tr.style.fontWeight = '600';
+      const small = d !== lg && d.n < 30; if (small) tr.style.color = 'var(--color-fg-muted)';
+      [[d.name], [d.n, F.int], [d.share, F.pct], [d.zone, F.pct], [d.chase, F.pct, 'chase'], [d.whiff, F.pct, 'whiff']].forEach(([v, f, k]) => {
+        const td = document.createElement('td'); td.textContent = v == null ? '—' : (f ? f(v) : v);
+        if (k && d !== lg && !small && lg && v != null) { const diff = v - lg[k]; if (diff >= 3) td.className = 'rw-good'; else if (diff <= -3) td.className = 'rw-bad'; }
+        tr.appendChild(td);
+      });
+      el.appendChild(tr);
+    });
+  });
+}
+dash.draw('ptplayer', () => drawPT());
 dash.draw('pttable', (el) => table(el, 'pitch_types', [{ k: 'pitch' }, { k: 'n', f: F.int }, { k: 'share', f: F.pct }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }]));
 dash.draw('mix', (el) => diverge(el, 'players', { base: 0, value: (d) => d.charge_share, text: (d) => F.pct(d.charge_share), aria: 'Share of each player’s pitches that are charge pitches, sliders or changeups', tip: (d) => [d.name, `${F.pct(d.charge_share)} non-curve pitches`] }));
 
