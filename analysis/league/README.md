@@ -9,6 +9,9 @@ These build every number on the recap (`index.html`) and player reports (`player
 
 Run every step from this folder (`analysis/league`). Each step writes files the next ones read.
 
+## Stars-on games
+`core.py` drops every game where a team had all nine characters set as superstars (some Base Game + QoL games were played with stars on). Everything downstream uses `player_games.csv`, so those games are out of every number.
+
 ## Run order
 | Step | Script | Makes |
 |---|---|---|
@@ -25,6 +28,7 @@ Run every step from this folder (`analysis/league`). Each step writes files the 
 | 11 | `dp_extra.py`, `star_eff.py`, `record_extra.py`, `runs_pg.py` | double plays, runs per star swing, record extras, runs per game |
 | 11b | `pitching_extra.py`, `approach_extra.py`, `star_extra.py` | pitching measures (CSW, called strikes, chases/whiffs/jams induced, hit rate allowed), balls taken by count and contact on strikes, star swing outcomes |
 | 11c | `pitch_mix.py` | pitch mix by pitcher and pitch type (`pitch_mix.csv`, `pitch_type_league.csv`, `out/pitch_mix.json`) |
+| 11d | `char_usage.py` | every character's appearances, captain games and superstar selections (`out/char_usage.json`) |
 | 12 | `exciting.py` | most exciting games (`out/exciting.json`) |
 | 13 | `publish_extras.py` | adds the later measures to `out/players.json`, `league.json`, `eras.json`; builds `out/fielding.json` |
 | 14 | `scout.py` | player report ranks and lists (`scout/ranks.json`, `scout/profile.json`) |
