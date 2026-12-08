@@ -121,13 +121,13 @@ dash.draw('v', (el) => {
 });
 
 const CHAMP = { 'Season 1': 'star0chris', 'Season 2': 'GrandPooBear' };
-const stCols = [{ get: (d) => (CHAMP[d.era] === d.name ? d.name + ' 🏆' : d.name) }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'RD', f: F.signed, cls: (d) => (d.RD > 0 ? 'rw-good' : d.RD < 0 ? 'rw-bad' : '') },
+const stCols = [{ get: (d) => (CHAMP[d.era] === d.name ? d.name + ' 🏆' : d.name) }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'rpg', f: F.d2 }, { k: 'rapg', f: F.d2 },
   { k: 'prep_G' }, { get: (d) => `${d.off_W}–${d.off_L}` }, { k: 'OPS', f: F.avg }, { k: 'RA9', f: F.d2 }];
 dash.draw('s1table', (el) => table(el, 'eras', stCols, (d) => d.era === 'Season 1'));
 dash.draw('s2table', (el) => table(el, 'eras', stCols, (d) => d.era === 'Season 2'));
 
 dash.draw('coretable', (el) => table(el, 'players', [
-  { k: 'name' }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'RD', f: F.signed },
+  { k: 'name' }, { k: 'G' }, { k: 'W' }, { k: 'L' }, { k: 'Wpct', f: F.avg }, { k: 'rpg', f: F.d2 }, { k: 'rapg', f: F.d2 },
   { k: 'AVG', f: F.avg }, { k: 'OBP', f: F.avg }, { k: 'SLG', f: F.avg }, { k: 'OPS', f: F.avg },
   { k: 'OPSp', cls: (d) => (d.OPSp >= 105 ? 'rw-good' : d.OPSp <= 95 ? 'rw-bad' : '') }, { k: 'HR' }, { k: 'Kpct', f: F.pct },
   { k: 'RA9', f: F.d2 }, { k: 'WHIP', f: F.d2 }, { k: 'pKpct', f: F.pct }
