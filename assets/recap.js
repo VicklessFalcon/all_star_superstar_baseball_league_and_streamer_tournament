@@ -268,35 +268,30 @@ dash.draw('postable', (el) => table(el, 'positioning', [
   { k: 'x', f: F.d2 }, { k: 'x_sd', f: F.d2 }, { k: 'z', f: F.d2 }, { k: 'z_sd', f: F.d2 }, { k: 'track', f: F.d2 }, { k: 'z_vs_charge', f: (v) => d3.format('+.2f')(v) }, { k: 'wRCp' }
 ]));
 
-let PT_PICK = 'Curve';
-dash.draw('ptpick', (el) => {
-  el.replaceChildren(...['Curve', 'Perfect charge', 'Slider', 'Changeup'].map((p) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.setAttribute('aria-pressed', String(p === PT_PICK));
-    b.onclick = () => { PT_PICK = p; drawPT(); };
-    return b;
-  }));
-});
-function drawPT() {
-  document.querySelectorAll('[data-draw="ptpick"] button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === PT_PICK)));
-  document.querySelectorAll('[data-draw="ptplayer"]').forEach((el) => {
-    const r = dash.data('pitch_mix'); el.replaceChildren(); if (r.status !== 'ok') return;
-    const rows = r.data.filter((d) => d.pitch === PT_PICK); const lg = rows.find((d) => d.name === 'League');
-    const ps = rows.filter((d) => d !== lg).sort((a, b) => b.share - a.share).concat(lg ? [lg] : []);
-    ps.forEach((d) => {
-      const tr = document.createElement('tr'); if (d === lg) tr.style.fontWeight = '600';
-      const small = d !== lg && d.n < 30; if (small) tr.style.color = 'var(--color-fg-muted)';
-      [[d.name], [d.n, F.int], [d.share, F.pct], [d.zone, F.pct], [d.chase, F.pct, 'chase'], [d.whiff, F.pct, 'whiff']].forEach(([v, f, k]) => {
-        const td = document.createElement('td'); td.textContent = v == null ? '—' : (f ? f(v) : v);
-        if (k && d !== lg && !small && lg && v != null) { const diff = v - lg[k]; if (diff >= 3) td.className = 'rw-good'; else if (diff <= -3) td.className = 'rw-bad'; }
+const PT = ['Curve', 'Perfect charge', 'Slider', 'Changeup'];
+dash.draw('ptplayer', (el) => {
+  const r = dash.data('pitch_mix'); el.replaceChildren(); if (r.status !== 'ok') return;
+  const get = (n, p) => r.data.find((d) => d.name === n && d.pitch === p);
+  const names = [...new Set(r.data.map((d) => d.name))].filter((n) => n !== 'League');
+  const curve = (n) => (get(n, 'Curve') || { share: 0 }).share;
+  names.sort((a, b) => curve(a) - curve(b)).push('League');   // sorted by curve share, lowest first
+  names.forEach((n) => {
+    const tr = document.createElement('tr'); if (n === 'League') tr.style.fontWeight = '600';
+    const nm = document.createElement('td'); nm.textContent = n; tr.appendChild(nm);
+    PT.forEach((p) => {
+      const d = get(n, p), lg = get('League', p), small = n !== 'League' && (!d || d.n < 30);
+      [['share', F.pct], ['zone', F.pct], ['chase', F.pct], ['whiff', F.pct]].forEach(([k, f], i) => {
+        const td = document.createElement('td'); const v = d ? d[k] : (k === 'share' ? 0 : null);
+        td.textContent = v == null ? '—' : f(v); if (i === 0) td.classList.add('rw-cg'); td.title = `${n} · ${p}: ${d ? F.int(d.n) : 0} pitches`;
+        if (small && k !== 'share') td.style.color = 'var(--color-fg-muted)';
+        else if ((k === 'chase' || k === 'whiff') && n !== 'League' && lg && v != null) { const diff = v - lg[k]; if (diff >= 3) td.classList.add('rw-good'); else if (diff <= -3) td.classList.add('rw-bad'); }
         tr.appendChild(td);
       });
-      el.appendChild(tr);
     });
+    el.appendChild(tr);
   });
-}
-dash.draw('ptplayer', () => drawPT());
+});
 dash.draw('pttable', (el) => table(el, 'pitch_types', [{ k: 'pitch' }, { k: 'n', f: F.int }, { k: 'share', f: F.pct }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }]));
-dash.draw('mix', (el) => diverge(el, 'players', { base: 0, value: (d) => d.charge_share, text: (d) => F.pct(d.charge_share), aria: 'Share of each player’s pitches that are charge pitches, sliders or changeups', tip: (d) => [d.name, `${F.pct(d.charge_share)} non-curve pitches`] }));
 
 dash.draw('tbtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'top_captain' }, { k: 'cap_G' }, { get: (d) => `${d.cap_W}–${d.cap_L}` }, { k: 'characters' }, { k: 'sos', f: F.avg }]));
 

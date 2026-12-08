@@ -135,12 +135,9 @@
   <p class="rw-num">09 · Pitch mix</p>
   <h2 class="rw-h">Almost everything is a curve, except for CJya</h2>
   <p class="rw-p">Curves are <b data-s="pitch_types" data-w="pitch=Curve" data-f="share" data-t="pct"></b> of league pitches. CJya throws a charge pitch, slider or changeup <b data-s="players" data-w="name=CJya" data-f="charge_share" data-t="pct"></b> of the time, more than twice anyone else. Changeups are rare but hitters chase them <b data-s="pitch_types" data-w="pitch=Changeup" data-f="chase" data-t="pct"></b> of the time out of the zone and miss on <b data-s="pitch_types" data-w="pitch=Changeup" data-f="whiff" data-t="pct"></b> of swings.</p>
-  <div class="rw-two">
-    <div class="rw-card rw-tw"><p class="rw-sub">Each pitcher by pitch type</p><div class="rw-seg" data-draw="ptpick"></div>
-      <table class="rw-table"><thead><tr><th>Pitcher</th><th>Pitches</th><th>Share</th><th>In zone</th><th>Chase</th><th>Whiff</th></tr></thead><tbody data-draw="ptplayer"></tbody></table>
-      <p class="rw-note">Share is of that pitcher's own pitches. Chase and whiff are green or orange when 3 points or more from the league for that pitch; under 30 pitches is greyed out.</p></div>
-    <div class="rw-card"><p class="rw-sub">Share of pitches that aren't curves</p><div class="rw-chart" data-draw="mix"></div></div>
-  </div>
+  <div class="rw-card rw-tw"><p class="rw-sub">Each pitcher by pitch type · sorted by curve share</p>
+    <table class="rw-table rw-hm"><thead><tr><th></th><th colspan="4" class="rw-cg">Curve</th><th colspan="4" class="rw-cg">Perfect charge</th><th colspan="4" class="rw-cg">Slider</th><th colspan="4" class="rw-cg">Changeup</th></tr><tr><th>Pitcher</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th><th class="rw-cg">Share</th><th>In zone</th><th>Chase</th><th>Whiff</th></tr></thead><tbody data-draw="ptplayer"></tbody></table>
+    <p class="rw-note">Share is of that pitcher's own pitches. Chase and whiff are green or orange when 3 points or more from the league for that pitch. Fewer than 30 pitches of a type is greyed out. Star pitches are left out (2 to 21 per player).</p></div>
 </section>
 
 <section class="rw-ch" id="teams">
@@ -225,6 +222,6 @@
 window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261208n"></script>
+<script src="assets/recap.js?v=20261208o"></script>
 </body>
 </html>
