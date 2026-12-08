@@ -344,8 +344,9 @@ dash.draw('fdtable', (el) => {
     const sum = (k) => P.data.reduce((s, d) => s + (d[k] || 0), 0);
     lg = { steals_pg: sum('steals') / sum('G'), steal_pct: sum('stolen') / (sum('stolen') + sum('caught')), dp_pg: L.data[0].dp_pg, dp_air_pg: L.data[0].dp_air_pg };
   }
-  table(el, 'players', [{ k: 'name' }, { k: 'steals' }, { k: 'steals_pg', f: F.d2, cls: (d) => rel(d, lg, 'steals_pg', true, 0.3) }, { k: 'stolen' }, { k: 'caught' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' }, { k: 'perfect_steals' },
-    { k: 'steal_pct', f: F.avg, cls: (d) => (d.steals < 10 ? '' : rel(d, lg, 'steal_pct', true, 0.05)) }, { k: 'dp_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_pg', false, 0.1) }, { k: 'dp_air_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_air_pg', false, 0.1) }]);
+  table(el, 'players', [{ k: 'name' }, { k: 'steals_pg', f: F.d2, cls: (d) => rel(d, lg, 'steals_pg', true, 0.3) }, { k: 'steal_pct', f: F.avg, cls: (d) => (d.steals < 10 ? '' : rel(d, lg, 'steal_pct', true, 0.05)) }, { k: 'steals' },
+    { k: 'stolen' }, { k: 'caught' }, { k: 'perfect_steals' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' },
+    { k: 'dp_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_pg', false, 0.1) }, { k: 'dp_air_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_air_pg', false, 0.1) }], null, (a, b) => b.steals_pg - a.steals_pg);   // sorted by attempts per game
 });
 
 dash.draw('twoktable', (el) => { const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null; const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'fp_ball_take', true) }, { k: 'early_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'early_ball_take', true) }, { k: 'two_k_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'two_k_ball_take', true) }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct, cls: (d) => rel(d, lg, 'zone_contact', true) }, { k: 'early_sour', f: F.pct, cls: (d) => rel(d, lg, 'early_sour', false) }, { k: 'two_k_sour', f: F.pct, cls: (d) => rel(d, lg, 'two_k_sour', false) }]; table(el, 'players', cols, null, (a, b) => b.two_k_adjust - a.two_k_adjust); leagueRow(el, cols); });
@@ -354,7 +355,7 @@ dash.draw('fieldtable', (el) => {
   const r = dash.data('fielding'); const lg = r.status === 'ok' ? r.data.find((d) => d.name === 'League') : null;
   const c = (k, hi, cut) => (d) => (d.name === 'League' ? '' : rel(d, lg, k, hi, cut));
   table(el, 'fielding', [{ k: 'name' }, { k: 'oae', f: F.signed }, { k: 'oae100', f: F.s1, cls: (d) => (d.name === 'League' ? '' : d.oae100 >= 1 ? 'rw-good' : d.oae100 <= -1 ? 'rw-bad' : '') }, { k: 'wall_jump_outs', f: F.int }, { k: 'dp_rate', f: F.pct, cls: c('dp_rate', true, 3) }, { k: 'fc_pg', f: F.d2, cls: c('fc_pg', false, 0.05) }, { k: 'bunt_hit_rate', f: F.pct, cls: c('bunt_hit_rate', false, 4) }, { k: 'y_bunt', f: F.pct, cls: c('y_bunt', true, 10) },
-    { k: 'x_bunt', f: F.pct }, { k: 'mfs', f: F.pct }]);
+    { k: 'x_bunt', f: F.pct }, { k: 'mfs', f: F.pct }], null, (a, b) => (a.name === 'League') - (b.name === 'League') || b.oae100 - a.oae100);   // sorted by outs above expected per 100, league last
   const last = el.lastElementChild; if (last) last.style.fontWeight = '600';
 });
 
