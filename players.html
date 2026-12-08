@@ -33,6 +33,8 @@
 .pr-rank{text-align:right;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr-lab small{display:block;color:var(--color-fg-muted);font-size:11px}
 .pr-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:var(--cds-gap-lg)}
+.pr-wide{grid-column:1/-1}
+@media (min-width:860px){.pr-wide [data-draw="cat"]{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--cds-gap-lg)}}
 .pr-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.6}
 .pr-defs{margin:var(--cds-gap-md) 0 0;column-width:300px;column-gap:var(--cds-gap-xl)}
 .pr-defs dt{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-body);color:var(--color-fg);margin:var(--cds-gap-md) 0 4px;break-after:avoid}
@@ -71,13 +73,14 @@
 
 <div class="pr-cats">
   <div class="pr-card"><h2 class="pr-h">Batting</h2><div data-draw="cat" data-cat="Batting"></div></div>
+  <div class="pr-card"><h2 class="pr-h">Star swings</h2><div data-draw="cat" data-cat="Star swings"></div></div>
   <div class="pr-card"><h2 class="pr-h">Plate approach</h2><div data-draw="cat" data-cat="Plate approach"></div></div>
   <div class="pr-card"><h2 class="pr-h">Contact &amp; positioning</h2><div data-draw="cat" data-cat="Contact &amp; positioning"></div></div>
   <div class="pr-card"><h2 class="pr-h">Pitching</h2><div data-draw="cat" data-cat="Pitching"></div></div>
   <div class="pr-card"><h2 class="pr-h">Fielding</h2><div data-draw="cat" data-cat="Fielding"></div></div>
   <div class="pr-card"><h2 class="pr-h">Clutch &amp; value</h2><div data-draw="cat" data-cat="Clutch &amp; value"></div></div>
   <div class="pr-card"><h2 class="pr-h">Baserunning</h2><div data-draw="cat" data-cat="Baserunning"></div></div>
-  <div class="pr-card"><h2 class="pr-h">Record</h2><div data-draw="cat" data-cat="Record"></div></div>
+  <div class="pr-card pr-wide"><h2 class="pr-h">Record</h2><div data-draw="cat" data-cat="Record"></div></div>
 </div>
 
 <details class="pr-foot">
@@ -88,6 +91,7 @@
     <dd><b>wRC+</b> Runs a hitter creates, scaled so 100 is league average and 120 is 20% better. Each way of reaching base is weighted by how many runs it is worth in this league.</dd>
     <dd><b>OPS+</b> On-base plus slugging, scaled so 100 is league average.</dd>
     <dd><b>Batting average, on-base %, slugging, home runs</b> The standard batting stats, from league games.</dd>
+    <dt>Star swings</dt>
     <dd><b>Burned stars</b> Share of star swings that didn't produce a hit: misses, fouls and outs.</dd>
     <dd><b>Star swings missed / fouled off</b> Share of star swings that missed the ball, or were hit foul.</dd>
     <dd><b>Star contact nice or perfect</b> When a star swing made contact, how often it was nice or perfect rather than sour.</dd>
@@ -95,14 +99,14 @@
     <dt>Plate approach</dt>
     <dd><b>Strikeout rate</b> Strikeouts per plate appearance.</dd>
     <dd><b>Chase rate</b> Share of pitches outside the strike zone that the batter swung at.</dd>
-    <dd><b>Strikes taken</b> Share of pitches in the strike zone that the batter let go by.</dd>
     <dd><b>Whiff rate</b> Share of swings that missed the ball.</dd>
     <dd><b>Contact on strikes swung at</b> When the batter swung at a strike, how often they hit it.</dd>
+    <dd><b>Strikes taken</b> Share of pitches in the strike zone that the batter let go by.</dd>
     <dd><b>First-pitch balls taken</b> Of first pitches outside the zone, how many the batter let go.</dd>
     <dd><b>Balls taken before two strikes</b> Of pitches outside the zone at 0 or 1 strikes, how many the batter let go.</dd>
+    <dd><b>Sour contact before two strikes</b> Share of contact with zero or one strike that comes off the bat sour. Lower is better.</dd>
     <dd><b>Two-strike balls taken</b> Of pitches outside the zone with two strikes, how many the batter let go.</dd>
     <dd><b>Two-strike adjustment</b> Two-strike balls taken minus balls taken before two strikes. Positive means the batter tightens up with two strikes.</dd>
-    <dd><b>Sour contact before two strikes</b> Share of contact with zero or one strike that comes off the bat sour. Lower is better.</dd>
     <dt>Contact &amp; positioning</dt>
     <dd><b>Contact lined up</b> Share of contact where the ball was close enough to the batter, side to side, for nice or perfect contact. Shown overall and for slap and charge swings.</dd>
     <dd><b>Perfect contact / sour contact</b> Share of contact that was perfect, or sour (jammed).</dd>
@@ -113,8 +117,8 @@
     <dd><b>Runs allowed per 9</b> Runs allowed per nine innings. Used instead of ERA because the game counts every run as earned.</dd>
     <dd><b>WHIP</b> Walks and hits allowed per inning.</dd>
     <dd><b>Strikeout rate</b> Strikeouts per batter faced.</dd>
-    <dd><b>Misses induced</b> Share of swings against the pitcher that missed.</dd>
     <dd><b>Called strikes + whiffs (CSW)</b> Share of pitches that were a strike taken without a swing or a swing and miss.</dd>
+    <dd><b>Misses induced</b> Share of swings against the pitcher that missed.</dd>
     <dd><b>Called strikes</b> Share of pitches that were strikes taken without a swing.</dd>
     <dd><b>Chases induced</b> Share of the pitcher's pitches outside the zone that batters swung at.</dd>
     <dd><b>Jams induced</b> Share of contact against the pitcher that was sour.</dd>
@@ -124,10 +128,10 @@
     <dd><b>Outs above expected per 100 balls in play</b> Your team's defense. Each fair ball (not bunts or home runs) gets an expected out chance from where it landed, its hang time, height, power and angle, based on every league game. This adds up actual outs minus expected outs, per 100 balls in play. It credits catches however they happen, including positioning and switching fielders.</dd>
     <dd><b>Double plays turned per chance</b> Share of ground balls with a runner on first and fewer than two outs that you turn into two or more outs.</dd>
     <dd><b>Bunt hits allowed per game</b> Bunts where the batter reached safely, no runner was put out and there was no error. Lower is better.</dd>
-    <dd><b>Fielder's choices per game</b> Fair balls that weren't hits where the batter reached safely but a runner was put out. Lower is better.</dd>
-    <dd><b>Wall jumps caught</b> Balls your fielders caught with a wall jump at the fence.</dd>
-    <dd><b>Manual fielder select (MFS) per ball in play</b> Share of fielded fair balls where you manually switched to a different fielder.</dd>
     <dd><b>Pitcher select (Y) on bunts</b> Share of fielded bunts where you pressed Y to take control of the pitcher.</dd>
+    <dd><b>Fielder's choices per game</b> Fair balls that weren't hits where the batter reached safely but a runner was put out. Lower is better.</dd>
+    <dd><b>Manual fielder select (MFS) per ball in play</b> Share of fielded fair balls where you manually switched to a different fielder.</dd>
+    <dd><b>Wall jumps caught</b> Balls your fielders caught with a wall jump at the fence.</dd>
     <dt>Clutch &amp; value</dt>
     <dd><b>Win probability added</b> How much each plate appearance moved the chance of winning, as a batter and a pitcher, added up. +10 means plays worth about ten extra wins.</dd>
     <dd><b>Runs added batting / runs saved pitching</b> Runs above or below average, from how each plate appearance changed the expected runs in the inning (RE24).</dd>
@@ -142,6 +146,10 @@
     <dd><b>Doubled off on caught balls per game</b> Double plays on a caught ball, usually a runner who didn't get back to the base in time. Lower is better.</dd>
     <dt>Record</dt>
     <dd><b>Win %, run differential, league games</b> Record and experience in league games.</dd>
+    <dd><b>Strength of schedule</b> Average league win % of the opponents faced in league games. Higher means a tougher schedule.</dd>
+    <dd><b>Win % vs the top three</b> League win % against Phillie, GrandPooBear and star0chris, the three players with the best records. For those three, it covers games against the other two.</dd>
+    <dd><b>Spring training games, spring training win %</b> Every game in GPB Spring Training or Base Game + QoL, against anyone, league or not. Win % is shown for players with 10 or more of these games.</dd>
+    <dd><b>Games vs pro players, wins vs pro players</b> GPB Spring Training games against opponents outside the league.</dd>
   </dl>
 </details>
 
