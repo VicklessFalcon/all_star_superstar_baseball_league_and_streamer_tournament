@@ -13,6 +13,8 @@ Link straight to one player's report by adding their name, for example `players.
 
 Every number comes from the Project Rio database and covers league-only games (both players on the league roster) in S1, S2, GPB Spring Training and Base Game + QoL, through the end of season 2. The recap's "How these numbers were made" section explains each measure.
 
+The fielding measure outs above expected is in [`analysis/outs_above_expected.py`](analysis/outs_above_expected.py). It runs on the Rio CSV exports (`python analysis/outs_above_expected.py path/to/export/`, needs pandas and scikit-learn) and reproduces the numbers on the site.
+
 ## Updating the site
 
 All the numbers live in the `data/` folder as JSON files (`data/report/` for the player reports). To update the site, replace those files and commit. GitHub Pages republishes within a couple of minutes; refresh with Ctrl+F5 if you still see the old version.
