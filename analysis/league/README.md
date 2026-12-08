@@ -23,17 +23,18 @@ Run every step from this folder (`analysis/league`). Each step writes files the 
 | 9 | `field_explore.py`, then `fielding.py` | play-level fielding table, outs above expected and fielding measures |
 | 10 | `frames.py`, then `frame_extra.py` | swing-frame measures |
 | 11 | `dp_extra.py`, `star_eff.py`, `record_extra.py`, `runs_pg.py` | double plays, runs per star swing, record extras, runs per game |
+| 11b | `pitching_extra.py`, `approach_extra.py`, `star_extra.py` | pitching measures (CSW, called strikes, chases/whiffs/jams induced, hit rate allowed), balls taken by count and contact on strikes, star swing outcomes |
 | 12 | `exciting.py` | most exciting games (`out/exciting.json`) |
 | 13 | `publish_extras.py` | adds the later measures to `out/players.json`, `league.json`, `eras.json`; builds `out/fielding.json` |
 | 14 | `scout.py` | player report ranks and lists (`scout/ranks.json`, `scout/profile.json`) |
 
-Then copy `out/*.json` to `../../data/` and `scout/ranks.json`, `scout/profile.json` to `../../data/report/`.
+After step 14, `python check_site.py` compares `out/` and `scout/` with the published `data/` files (expect `ALL MATCH` until new games are added). Then copy `out/*.json` to `../../data/` and `scout/ranks.json`, `scout/profile.json` to `../../data/report/`.
 
 `multistar.py` is a one-off study (multiple star swings in one at-bat) and isn't used by the site.
 The outs above expected model also exists as a standalone script: `../outs_above_expected.py`.
 
 ## Snapshots
-`snapshots/` holds three inputs whose original scripts weren't kept: `pitching_extra.csv` (called strikes, CSW, chases/whiffs/jams induced, hit rate allowed by pitcher), `approach_extra.csv` (balls taken by count, two-strike adjustment, contact on strikes) and `star_extra.csv` (star swing outcomes). They reflect the data through season 2. Rebuilding them for new games means rewriting those three calculations; the definitions are in the recap's methods notes and the player report definitions.
+`snapshots/` keeps the season 2 results of three calculations whose original scripts were lost: `pitching_extra.csv`, `approach_extra.csv` and `star_extra.csv`. Step 11b rebuilds them from the export, and the later steps now read the rebuilt files, so new games update these measures too. The snapshots stay only as a reference: after step 11b, `python check_snapshots.py` should print `ALL MATCH` on the season 2 data.
 
 ## Checked
 On the season 2 data, these steps reproduce `data/report/ranks.json` byte for byte and the values in `data/players.json`, `league.json`, `eras.json` and `fielding.json`.

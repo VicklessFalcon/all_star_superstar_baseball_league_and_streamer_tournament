@@ -11,9 +11,24 @@ def save(n, d): json.dump(d, open(f"out/{n}.json", "w"), ensure_ascii=False)
 
 P, L, ER = load("players"), load("league"), load("eras")
 
+# --- pitching, balls-taken and star swing measures (pitching_extra.py, approach_extra.py, star_extra.py)
+pe = pd.read_csv("pitching_extra.csv").set_index("pitcher"); pel = pd.read_csv("pitching_extra_league.csv").iloc[0]
+ae = pd.read_csv("approach_extra.csv").set_index("name"); ael = pd.read_csv("approach_extra_league.csv").iloc[0]
+se = pd.read_csv("star_extra.csv").set_index("name"); sel = pd.read_csv("star_extra_league.csv").iloc[0]
+def extras(x, p, a, s):
+    x.update(called_p=float(p.called), chase_ind=float(p.chase_ind), csw=float(p.csw), jam=float(p.jam), hit_allowed=float(p.hit_allowed),
+             star_swings=int(s.star_swings), star_pg=round(float(s.per_game), 1), star_miss=round(float(s.miss), 1), star_foul=round(float(s.foul), 1),
+             star_fair=round(float(s.fair), 1), star_good=round(float(s.good_of_contact), 1), star_hit=round(float(s.hit), 1),
+             star_burned=round(float(s.burned), 1), star_hr=int(s.hr), zone_contact=float(a.zone_contact), fp_ball_take=float(a.fp_ball_take),
+             early_ball_take=float(a.early_ball_take), two_k_ball_take=float(a.two_k_ball_take), two_k_adjust=float(a.two_k_adjust))
+for x in P:
+    n = x["name"]; extras(x, pe.loc[n], ae.loc[n], se.loc[n])
+extras(L[0], pel, ael, sel)
+L[0].pop("star_pg"); L[0].pop("two_k_adjust")   # league two_k_adjust is set below; star_pg isn't a league field
+for k in ["zone_contact_early", "zone_contact_2k", "whiff_early", "whiff_2k"]: L[0][k] = float(ael[k])
+
 # --- plate approach extras (sour contact by count) and pitching/approach league values
 sour = pd.read_csv("sour_extra.csv").set_index("name")
-pit = pd.read_csv("snapshots/pitching_extra.csv").rename(columns={"pitcher": "name"}).set_index("name")
 # --- baserunning, record, stars
 dp = pd.read_csv("dp_extra.csv").set_index("name")
 rpg = pd.read_csv("runs_pg.csv").set_index("name")

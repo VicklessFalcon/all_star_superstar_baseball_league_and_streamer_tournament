@@ -4,11 +4,11 @@ pos=pd.DataFrame(json.load(open("out/positioning.json")))[["name","lined_up","sl
 P=P.merge(pos,on="name")
 P.loc[P.steals<10,"steal_pct"]=None
 P=P.drop(columns=[c for c in ["called_p","chase_ind","csw","jam","hit_allowed","star_swings","star_pg","star_miss","star_foul","star_fair","star_good","star_hit","star_burned","star_hr","fp_ball_take","early_ball_take","two_k_ball_take","two_k_adjust","zone_contact"] if c in P.columns])
-X=pd.read_csv("snapshots/pitching_extra.csv").rename(columns={"pitcher":"name"})[["name","called","chase_ind","csw","jam","hit_allowed"]]
+X=pd.read_csv("pitching_extra.csv").rename(columns={"pitcher":"name"})[["name","called","chase_ind","csw","jam","hit_allowed"]]
 P=P.merge(X,on="name",how="left")
-A=pd.read_csv("snapshots/approach_extra.csv")[["name","fp_ball_take","early_ball_take","two_k_ball_take","two_k_adjust","zone_contact"]]
+A=pd.read_csv("approach_extra.csv")[["name","fp_ball_take","early_ball_take","two_k_ball_take","two_k_adjust","zone_contact"]]
 P=P.merge(A,on="name",how="left")
-ST=pd.read_csv("snapshots/star_extra.csv").rename(columns={"miss":"star_miss","foul":"star_foul","good_of_contact":"star_good","burned":"star_burned","per_game":"star_pg","hit":"star_hit"})
+ST=pd.read_csv("star_extra.csv").rename(columns={"miss":"star_miss","foul":"star_foul","good_of_contact":"star_good","burned":"star_burned","per_game":"star_pg","hit":"star_hit"})
 ST["star_out"]=(ST.fair-ST.star_hit).round(1)
 ST["star_nohit"]=(ST.star_foul+ST.star_out).round(1)
 ST=ST.merge(pd.read_csv("star_eff.csv")[["name","rps"]].rename(columns={"rps":"star_rps"}),on="name",how="left")
