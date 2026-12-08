@@ -260,7 +260,8 @@ dash.draw('lined', (el) => {
     .on('pointermove', (ev, d) => t.show(ev, [d.name, `Lined up ${F.pct(d.lined_up)}`, `wRC+ ${d.wRCp}`])).on('pointerleave', () => t.hide());
 });
 
-dash.draw('depthtable', (el) => table(el, 'depth', [{ k: 'depth' }, { k: 'pitches', f: F.int }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }, { k: 'perfect', f: F.pct }, { k: 'hit', f: F.pct }, { k: 'foul', f: F.pct }, { k: 'frame', f: F.d2 }]));
+const DEPTH = { 'Z 0.4+ below usual': 'Well back of usual', 'Z 0.1–0.4 below': 'A bit back of usual', 'Usual Z (±0.1)': 'Usual spot', 'Z 0.1–0.4 above': 'A bit forward of usual', 'Z 0.4+ above usual': 'Well forward of usual' };
+dash.draw('depthtable', (el) => table(el, 'depth', [{ k: 'depth', f: (v) => DEPTH[v] || v }, { k: 'pitches', f: F.int }, { k: 'zone', f: F.pct }, { k: 'chase', f: F.pct }, { k: 'whiff', f: F.pct }, { k: 'perfect', f: F.pct }, { k: 'hit', f: F.pct }, { k: 'foul', f: F.pct }, { k: 'frame', f: F.d2 }]));
 
 dash.draw('postable', (el) => table(el, 'positioning', [
   { k: 'name' }, { k: 'lined_up', f: F.pct, cls: (d) => (d.lined_up >= 63 ? 'rw-good' : d.lined_up < 57 ? 'rw-bad' : '') }, { k: 'slap_lined', f: F.pct }, { k: 'charge_lined', f: F.pct },
