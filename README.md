@@ -15,6 +15,8 @@ Every number comes from the Project Rio database and covers league-only games (b
 
 The fielding measure outs above expected is in [`analysis/outs_above_expected.py`](analysis/outs_above_expected.py). It runs on the Rio CSV exports (`python analysis/outs_above_expected.py path/to/export/`, needs pandas and scikit-learn) and reproduces the numbers on the site.
 
+The scripts that build every number on the recap and player reports are in [`analysis/league/`](analysis/league/), with the run order in its README.
+
 ## Updating the site
 
 All the numbers live in the `data/` folder as JSON files (`data/report/` for the player reports). To update the site, replace those files and commit. GitHub Pages republishes within a couple of minutes; refresh with Ctrl+F5 if you still see the old version.

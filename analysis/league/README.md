@@ -1,0 +1,39 @@
+# League analysis scripts
+
+These build every number on the recap (`index.html`) and player reports (`players.html`).
+
+## Setup
+- Python 3 with pandas, numpy and scikit-learn.
+- A CSV export of the league games from Project Rio (the `assb_export` folder: event, pitch_summary, contact_summary, fielding_summary, runner, game, game_history, character_game_summary, character, roster_users, players).
+- By default the scripts look for `MyRioProjects/assb_export` next to this repo (`MyRioProjects/assb-site`). Otherwise set `RIO_EXPORT` to the folder.
+
+Run every step from this folder (`analysis/league`). Each step writes files the next ones read.
+
+## Run order
+| Step | Script | Makes |
+|---|---|---|
+| 1 | `core.py` | league games, standings base (`player_games.csv`) |
+| 2 | `approach.py` | pitch table (`pitches.pkl`), complete-log games |
+| 3 | `runs.py` | run expectancy, RE24, win probability, WPA (`pa.pkl`) |
+| 4 | `more.py`, `more2.py` | standings, head to head, clutch games, top plays, characters, contact |
+| 5 | `pos.py`, `pos_data.py` | batter positioning |
+| 6 | `chars.py` | league vs competitive character comparison |
+| 7 | `build_page_data.py` | first pass of `out/*.json` |
+| 8 | `counts.py`, `sour_split.py` | batting average by count, sour contact by count |
+| 9 | `field_explore.py`, then `fielding.py` | play-level fielding table, outs above expected and fielding measures |
+| 10 | `frames.py`, then `frame_extra.py` | swing-frame measures |
+| 11 | `dp_extra.py`, `star_eff.py`, `record_extra.py`, `runs_pg.py` | double plays, runs per star swing, record extras, runs per game |
+| 12 | `exciting.py` | most exciting games (`out/exciting.json`) |
+| 13 | `publish_extras.py` | adds the later measures to `out/players.json`, `league.json`, `eras.json`; builds `out/fielding.json` |
+| 14 | `scout.py` | player report ranks and lists (`scout/ranks.json`, `scout/profile.json`) |
+
+Then copy `out/*.json` to `../../data/` and `scout/ranks.json`, `scout/profile.json` to `../../data/report/`.
+
+`multistar.py` is a one-off study (multiple star swings in one at-bat) and isn't used by the site.
+The outs above expected model also exists as a standalone script: `../outs_above_expected.py`.
+
+## Snapshots
+`snapshots/` holds three inputs whose original scripts weren't kept: `pitching_extra.csv` (called strikes, CSW, chases/whiffs/jams induced, hit rate allowed by pitcher), `approach_extra.csv` (balls taken by count, two-strike adjustment, contact on strikes) and `star_extra.csv` (star swing outcomes). They reflect the data through season 2. Rebuilding them for new games means rewriting those three calculations; the definitions are in the recap's methods notes and the player report definitions.
+
+## Checked
+On the season 2 data, these steps reproduce `data/report/ranks.json` byte for byte and the values in `data/players.json`, `league.json`, `eras.json` and `fielding.json`.
