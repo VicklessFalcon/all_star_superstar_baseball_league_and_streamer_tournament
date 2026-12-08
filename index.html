@@ -144,12 +144,13 @@
   <p class="rw-num">10 · Team building</p>
   <h2 class="rw-h">Birdo is the most common captain. The top three win with whoever they pick.</h2>
   <p class="rw-p">Four players lean on Birdo as captain most often. Phillie went <b data-s="players" data-w="name=Phillie" data-f="cap_W"></b>–<b data-s="players" data-w="name=Phillie" data-f="cap_L"></b> with Birdo, while Xwater went <b data-s="players" data-w="name=Xwater" data-f="cap_W"></b>–<b data-s="players" data-w="name=Xwater" data-f="cap_L"></b>. CJya has used the most different characters (<b data-s="players" data-w="name=CJya" data-f="characters"></b>), LilAggy the fewest (<b data-s="players" data-w="name=LilAggy" data-f="characters"></b>: the same lineup every game). Strength of schedule is opponents' average win rate: CJya's (<b data-s="players" data-w="name=CJya" data-f="sos" data-t="avg"></b>) is nearly as tough as GrandPooBear's, because CJya played the big three so often.</p>
-  <div class="rw-two">
-    <div class="rw-card rw-tw">
-      <table class="rw-table"><thead><tr><th>Player</th><th>Main captain</th><th>Games</th><th>Record</th><th>Characters used</th><th>Opp. win %</th></tr></thead><tbody data-draw="tbtable"></tbody></table>
-    </div>
-    <div class="rw-card"><p class="rw-sub">Most-rostered characters: games and team win rate</p><div class="rw-chart" data-draw="chars"></div></div>
+  <div class="rw-card rw-tw">
+    <table class="rw-table"><thead><tr><th>Player</th><th>Main captain</th><th>Games</th><th>Record</th><th>Characters used</th><th>Opp. win %</th></tr></thead><tbody data-draw="tbtable"></tbody></table>
   </div>
+  <p class="rw-p">Noki is on the field more than any other character: with its colors combined, a team fields <b data-s="char_usage" data-w="char=Noki" data-f="games_pct" data-t="d2"></b> Nokis per game on average. Bowser Jr and Koopa get superstar selected most often when they're rostered (<b data-s="char_usage" data-w="char=Bowser%20Jr" data-f="superstar_pct" data-t="frac"></b> and <b data-s="char_usage" data-w="char=Koopa" data-f="superstar_pct" data-t="frac"></b> of their games), and Mario is close behind.</p>
+  <div class="rw-card rw-tw"><p class="rw-sub">Every character · sorted by appearances</p>
+    <table class="rw-table"><thead><tr><th>Character</th><th>Appearances</th><th>Per team-game</th><th>Team win %</th><th class="rw-gs">Superstar selected</th><th>Superstar %</th></tr></thead><tbody data-draw="charusage"></tbody></table>
+    <p class="rw-note">An appearance is one character on one team's roster in one league game; colors of the same character (Toads, Nokis, Shy Guys and so on) are combined, so a roster with two Nokis counts twice. Superstar selected depends heavily on the ruleset: S1 had none, and 22 Base Game + QoL team-games had all nine characters set as superstars. Team win % is green at .550 or better and orange at .450 or worse.</p></div>
 </section>
 
 <section class="rw-ch" id="experience">
@@ -219,9 +220,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
-window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix'].map((id) => [id, `data/${id}.json`]));
+window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261208o"></script>
+<script src="assets/recap.js?v=20261208p"></script>
 </body>
 </html>

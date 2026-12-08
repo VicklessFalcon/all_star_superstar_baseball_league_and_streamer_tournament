@@ -3,6 +3,7 @@ window.RW = (function () {
     int: d3.format(','),
     avg: (v) => d3.format('.3f')(+v).replace(/^0/, '').replace(/^-0/, '-'),
     pct: (v) => d3.format('.1f')(+v) + '%',
+    frac: (v) => d3.format('.1f')(+v * 100) + '%',
     d1: d3.format('.1f'),
     d2: d3.format('.2f'),
     signed: (v) => (+v > 0 ? '+' : '') + d3.format(',')(+v),
@@ -295,19 +296,9 @@ dash.draw('pttable', (el) => table(el, 'pitch_types', [{ k: 'pitch' }, { k: 'n',
 
 dash.draw('tbtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'top_captain' }, { k: 'cap_G' }, { get: (d) => `${d.cap_W}–${d.cap_L}` }, { k: 'characters' }, { k: 'sos', f: F.avg }]));
 
-dash.draw('chars', (el) => {
-  const r = status(el, 'characters'); if (!r) return;
-  const rows = r.data;
-  const W = el.clientWidth || 600, rowH = 24, lw = 90, tw = 78, H = rows.length * rowH;
-  const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.G)]).range([0, Math.max(40, W - lw - tw)]);
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'The most-rostered characters in league games and their teams’ win rate');
-  const t = tip(el);
-  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
-  g.append('text').attr('class', 'rw-lab').attr('x', lw - 6).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').text((d) => d.char);
-  g.append('rect').attr('x', lw).attr('y', 4).attr('height', rowH - 8).attr('rx', 2).attr('width', (d) => x(d.G)).style('fill', dash.colors[0]);
-  g.append('text').attr('x', (d) => lw + x(d.G) + 6).attr('y', rowH / 2 + 4).text((d) => `${d.G} · ${Math.round(d.Wpct * 100)}%`);
-  g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent').on('pointermove', (ev, d) => t.show(ev, [d.char, `${d.G} team-games rostered`, `Team win rate ${Math.round(d.Wpct * 100)}%`])).on('pointerleave', () => t.hide());
-});
+dash.draw('charusage', (el) => table(el, 'char_usage', [{ k: 'char' }, { k: 'appearances', f: F.int }, { k: 'games_pct', f: F.d2 },
+  { k: 'win_pct', f: F.avg, cls: (d) => (d.win_pct >= 0.55 ? 'rw-good' : d.win_pct <= 0.45 ? 'rw-bad' : '') }, { k: 'superstar', f: F.int }, { k: 'superstar_pct', f: F.frac }],
+  null, (a, b) => b.appearances - a.appearances));
 
 function heat(td, p) {
   const c = d3.color(p >= 0.5 ? dash.colors[0] : dash.colors[1]);
