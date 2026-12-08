@@ -211,9 +211,9 @@ dash.draw('pitchtable', (el) => {
 dash.draw('cttable', (el) => {
   // league value for each column = contact-weighted average over all players
   const P = dash.data('players'); let lg = null;
-  if (P.status === 'ok') { const n = P.data.reduce((s, d) => s + d.contacts, 0); lg = {}; ['perfect', 'nice', 'sour', 'power', 'hit_rate'].forEach((k) => { lg[k] = P.data.reduce((s, d) => s + d[k] * d.contacts, 0) / n; }); }
-  table(el, 'players', [{ k: 'name' }, { k: 'contacts', f: F.int }, { k: 'perfect', f: F.pct, cls: (d) => rel(d, lg, 'perfect', true, 0.5) }, { k: 'nice', f: F.pct, cls: (d) => rel(d, lg, 'nice', true) },
-    { k: 'sour', f: F.pct, cls: (d) => rel(d, lg, 'sour', false) }, { k: 'power', f: F.d1, cls: (d) => rel(d, lg, 'power', true, 1.5) }, { k: 'hit_rate', f: F.avg, cls: (d) => rel(d, lg, 'hit_rate', true, 0.015) }]);
+  if (P.status === 'ok') { const n = P.data.reduce((s, d) => s + d.contacts, 0); lg = {}; ['perfect', 'nice', 'sour', 'power', 'hit_rate'].forEach((k) => { lg[k] = P.data.reduce((s, d) => s + d[k] * d.contacts, 0) / n; }); lg.good = lg.perfect + lg.nice; }
+  table(el, 'players', [{ k: 'name' }, { get: (d) => d.perfect + d.nice, f: F.pct, cls: (d) => rel({ good: d.perfect + d.nice }, lg, 'good', true) }, { k: 'perfect', f: F.pct, cls: (d) => rel(d, lg, 'perfect', true, 0.5) }, { k: 'nice', f: F.pct, cls: (d) => rel(d, lg, 'nice', true) },
+    { k: 'sour', f: F.pct, cls: (d) => rel(d, lg, 'sour', false) }, { k: 'power', f: F.d1, cls: (d) => rel(d, lg, 'power', true, 1.5) }, { k: 'hit_rate', f: F.avg, cls: (d) => rel(d, lg, 'hit_rate', true, 0.015) }], null, (a, b) => (b.perfect + b.nice) - (a.perfect + a.nice));   // sorted by nice + perfect
 });
 
 dash.draw('timing', (el) => lines(el, 'timing', {
@@ -332,7 +332,7 @@ dash.draw('fdtable', (el) => {
     { k: 'steal_pct', f: F.avg, cls: (d) => (d.steals < 10 ? '' : rel(d, lg, 'steal_pct', true, 0.05)) }, { k: 'dp_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_pg', false, 0.1) }, { k: 'dp_air_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_air_pg', false, 0.1) }]);
 });
 
-dash.draw('twoktable', (el) => { const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null; const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'fp_ball_take', true) }, { k: 'early_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'early_ball_take', true) }, { k: 'two_k_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'two_k_ball_take', true) }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct, cls: (d) => rel(d, lg, 'zone_contact', true) }, { k: 'early_sour', f: F.pct, cls: (d) => rel(d, lg, 'early_sour', false) }, { k: 'two_k_sour', f: F.pct, cls: (d) => rel(d, lg, 'two_k_sour', false) }]; table(el, 'players', cols); leagueRow(el, cols); });
+dash.draw('twoktable', (el) => { const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null; const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'fp_ball_take', true) }, { k: 'early_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'early_ball_take', true) }, { k: 'two_k_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'two_k_ball_take', true) }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct, cls: (d) => rel(d, lg, 'zone_contact', true) }, { k: 'early_sour', f: F.pct, cls: (d) => rel(d, lg, 'early_sour', false) }, { k: 'two_k_sour', f: F.pct, cls: (d) => rel(d, lg, 'two_k_sour', false) }]; table(el, 'players', cols, null, (a, b) => b.two_k_adjust - a.two_k_adjust); leagueRow(el, cols); });
 
 dash.draw('fieldtable', (el) => {
   const r = dash.data('fielding'); const lg = r.status === 'ok' ? r.data.find((d) => d.name === 'League') : null;
@@ -355,9 +355,13 @@ dash.draw('counttable', (el) => {
   const r = dash.data('counts'); el.replaceChildren(); if (r.status !== 'ok') return;
   const keys = ['c00', 'c10', 'c20', 'c30', 'c01', 'c11', 'c21', 'c31', 'c02', 'c12', 'c22', 'c32'];
   const lg = r.data.find((d) => d.name === 'League');
-  r.data.forEach((d) => {
+  const rows = r.data.filter((d) => d !== lg).sort((a, b) => b.all - a.all).concat(lg ? [lg] : []);   // sorted by overall average
+  rows.forEach((d) => {
     const tr = document.createElement('tr'); if (d === lg) tr.style.fontWeight = '600';
     const th = document.createElement('td'); th.textContent = d.name; tr.appendChild(th);
+    const ov = document.createElement('td'); ov.textContent = F.avg(d.all);
+    if (d !== lg && lg) { if (d.all - lg.all >= 0.015) ov.className = 'rw-good'; else if (d.all - lg.all <= -0.015) ov.className = 'rw-bad'; }
+    tr.appendChild(ov);
     keys.forEach((k) => {
       const td = document.createElement('td'); const v = d[k], n = d['n' + k];
       td.textContent = v == null ? '—' : F.avg(v); td.title = `${F.int(n)} at-bats`; if (k[1] === '0') td.classList.add('rw-cg');

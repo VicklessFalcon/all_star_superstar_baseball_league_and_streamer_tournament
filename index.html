@@ -92,7 +92,7 @@
   </div>
   <p class="rw-p">Batting average by count shows what that costs. With zero or one strike the league hits .420 or better at every count: <b data-s="counts" data-w="name=League" data-f="c00" data-t="avg"></b> on the first pitch, <b data-s="counts" data-w="name=League" data-f="c01" data-t="avg"></b> at 0–1 and <b data-s="counts" data-w="name=League" data-f="c21" data-t="avg"></b> at 2–1. Once strike two lands, it falls off a cliff: <b data-s="counts" data-w="name=League" data-f="c02" data-t="avg"></b> at 0–2, <b data-s="counts" data-w="name=League" data-f="c12" data-t="avg"></b> at 1–2 and <b data-s="counts" data-w="name=League" data-f="c22" data-t="avg"></b> at 2–2. Even a full count only gets back to <b data-s="counts" data-w="name=League" data-f="c32" data-t="avg"></b>. Each count is the one the at-bat ended on. Green and red mark at least 30 points above or below the league at that count. Gray cells have fewer than 20 at-bats, which covers most of the 3–0 and 3–1 columns; hover any cell for its total.</p>
   <div class="rw-card rw-tw"><p class="rw-sub">Batting average by count (balls–strikes)</p>
-    <table class="rw-table"><thead><tr><th></th><th colspan="4" class="rw-cg">0 strikes</th><th colspan="4" class="rw-cg">1 strike</th><th colspan="4" class="rw-cg">2 strikes</th></tr><tr><th>Player</th><th class="rw-cg">0–0</th><th>1–0</th><th>2–0</th><th>3–0</th><th class="rw-cg">0–1</th><th>1–1</th><th>2–1</th><th>3–1</th><th class="rw-cg">0–2</th><th>1–2</th><th>2–2</th><th>3–2</th></tr></thead><tbody data-draw="counttable"></tbody></table>
+    <table class="rw-table"><thead><tr><th></th><th></th><th colspan="4" class="rw-cg">0 strikes</th><th colspan="4" class="rw-cg">1 strike</th><th colspan="4" class="rw-cg">2 strikes</th></tr><tr><th>Player</th><th>Overall</th><th class="rw-cg">0–0</th><th>1–0</th><th>2–0</th><th>3–0</th><th class="rw-cg">0–1</th><th>1–1</th><th>2–1</th><th>3–1</th><th class="rw-cg">0–2</th><th>1–2</th><th>2–2</th><th>3–2</th></tr></thead><tbody data-draw="counttable"></tbody></table>
   </div>
 </section>
 
@@ -102,7 +102,7 @@
   <p class="rw-p">GrandPooBear has the highest perfect-contact rate (<b data-s="players" data-w="name=GrandPooBear" data-f="perfect" data-t="pct"></b>) on swings that made contact. Andy has the lowest sour rate (<b data-s="players" data-w="name=Andy" data-f="sour" data-t="pct"></b>), and Vswed hits the ball hardest on average (<b data-s="players" data-w="name=Vswed" data-f="power" data-t="d1"></b> ball power). Timing explains a lot. A slap swing does best when it connects on frames 4 to 7, and a charge swing hits the most home runs late, on frame 8.</p>
   <div class="rw-two">
     <div class="rw-card rw-tw">
-      <table class="rw-table"><thead><tr><th>Player</th><th>Contacts</th><th>Perfect</th><th>Nice</th><th>Sour</th><th>Avg power</th><th>Hit rate</th></tr></thead><tbody data-draw="cttable"></tbody></table>
+      <table class="rw-table"><thead><tr><th>Player</th><th>Nice + perfect</th><th>Perfect</th><th>Nice</th><th>Sour</th><th>Avg power</th><th>Hit rate</th></tr></thead><tbody data-draw="cttable"></tbody></table>
     </div>
     <div class="rw-card"><p class="rw-sub">Hit rate on contact by swing frame</p><p class="rw-legend" data-draw="lgtm"></p><div class="rw-chart" data-draw="timing"></div></div>
   </div>
@@ -224,6 +224,6 @@
 window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261208i"></script>
+<script src="assets/recap.js?v=20261208j"></script>
 </body>
 </html>
