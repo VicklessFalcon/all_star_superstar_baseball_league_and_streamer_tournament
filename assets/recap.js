@@ -296,7 +296,7 @@ dash.draw('h2htable', (el) => {
 
 dash.draw('fdtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'steals' }, { k: 'steals_pg', f: F.d2 }, { k: 'stolen' }, { k: 'caught' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' }, { k: 'perfect_steals' }, { k: 'steal_pct', f: F.avg }]));
 
-dash.draw('twoktable', (el) => { const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct }, { k: 'early_ball_take', f: F.pct }, { k: 'two_k_ball_take', f: F.pct }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct }]; table(el, 'players', cols); leagueRow(el, cols); });
+dash.draw('twoktable', (el) => { const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct }, { k: 'early_ball_take', f: F.pct }, { k: 'two_k_ball_take', f: F.pct }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct }, { k: 'early_sour', f: F.pct }, { k: 'two_k_sour', f: F.pct }]; table(el, 'players', cols); leagueRow(el, cols); });
 
 dash.draw('counttable', (el) => {
   const r = dash.data('counts'); el.replaceChildren(); if (r.status !== 'ok') return;
