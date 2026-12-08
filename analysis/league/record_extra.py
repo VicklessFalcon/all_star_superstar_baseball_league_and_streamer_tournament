@@ -5,7 +5,6 @@ r=pd.read_csv(X+'roster_users.csv'); SQ=set(r.loc[r.roster_name=='Sqump','id']);
 DISPLAY={"GPB":"GrandPooBear","cjfartya":"CJya","DGR":"DGR_Dave","Wavyy":"Wavy","Andu":"Andy","Domo":"Captain Domo","Lig":"Lightorias"}
 NAME={int(i):DISPLAY.get(n,n) for i,n in zip(r.id,r.roster_name)}; NAME[7100]='Wavy'
 g=pd.read_csv(X+'game.csv').merge(pd.read_csv(X+'game_history.csv')[['game_id','tag_set_id']],on='game_id')
-g=g[~g.game_id.isin(pd.read_csv('stars_on_games.csv').game_id)]   # written by core.py
 g=g[g.tag_set_id.isin([79,138])&~g.away_player_id.isin(SQ)&~g.home_player_id.isin(SQ)]
 rows=[]
 for side,opp,sf,sa in [('away_player_id','home_player_id','away_score','home_score'),('home_player_id','away_player_id','home_score','away_score')]:

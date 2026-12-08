@@ -6,7 +6,6 @@ DISPLAY={"GPB":"GrandPooBear","cjfartya":"CJya","DGR":"DGR_Dave","Wavyy":"Wavy",
 NAME={int(i):DISPLAY.get(n,n) for i,n in zip(r.id,r.roster_name)}; NAME[7100]='Wavy'
 g=pd.read_csv(X+'game.csv').merge(pd.read_csv(X+'game_history.csv')[['game_id','tag_set_id']],on='game_id')
 g=g[g.tag_set_id.isin([146,188,138,79])&g.away_player_id.isin(NAME)&g.home_player_id.isin(NAME)].copy()
-g=g[g.game_id.isin(pd.read_csv('player_games.csv').game_id)]   # same games as core.py (stars-on games dropped)
 s2=1767225600;  # 2026-01-01: season 2 cycle starts with the Feb 2026 games
 g['era']=['Season 2' if d>=s2 else 'Season 1' for d in g.date_time_start]
 rows=[]

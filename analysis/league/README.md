@@ -10,7 +10,7 @@ These build every number on the recap (`index.html`) and player reports (`player
 Run every step from this folder (`analysis/league`). Each step writes files the next ones read.
 
 ## Stars-on games
-`core.py` drops every game where a team had all nine characters set as superstars (some Base Game + QoL games were played with stars on). Everything downstream uses `player_games.csv`, so those games are out of every number.
+The 11 Base Game + QoL games where a team had all nine characters set as superstars (April 3–6, 2025) are kept in, to match the published site. Dropping them was tried and moves the numbers only slightly (929 to 918 games).
 
 ## Run order
 | Step | Script | Makes |

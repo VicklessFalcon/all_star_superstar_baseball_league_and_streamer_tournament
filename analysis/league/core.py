@@ -11,12 +11,6 @@ ids=set(NAME)
 g=pd.read_csv(X+"game.csv").merge(pd.read_csv(X+"game_history.csv")[["game_id","tag_set_id"]],on="game_id")
 g=g[g.tag_set_id.isin(SETS)].copy()
 c=pd.read_csv(X+"character_game_summary.csv"); c=c[c.game_id.isin(g.game_id)]
-# drop stars-on games: a team with all nine characters set as superstars (some Base Game + QoL games)
-_ss=c.groupby(["game_id","team_id"]).superstar.sum()
-STARS_ON=set(_ss[_ss>=9].index.get_level_values(0))
-print("stars-on games excluded:",len(STARS_ON))
-pd.Series(sorted(STARS_ON),name="game_id",dtype="int64").to_csv("stars_on_games.csv",index=False)   # record_extra.py also skips these
-g=g[~g.game_id.isin(STARS_ON)].copy(); c=c[~c.game_id.isin(STARS_ON)]
 # league baseline: league-only games (roster vs roster), all league players combined
 _lg=g[g.away_player_id.isin(ids)&g.home_player_id.isin(ids)]
 B=c[c.game_id.isin(_lg.game_id)].sum(numeric_only=True)
