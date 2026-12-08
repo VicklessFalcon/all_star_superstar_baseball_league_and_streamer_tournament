@@ -333,7 +333,7 @@ dash.draw('counttable', (el) => {
   });
 });
 
-dash.draw('startable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'star_swings', f: F.int }, { k: 'star_pg', f: F.d1 }, { k: 'star_miss', f: F.pct }, { k: 'star_foul', f: F.pct }, { k: 'star_out', f: F.pct }, { k: 'star_hit', f: F.pct, cls: (d) => (d.star_hit >= 44 ? 'rw-good' : d.star_hit <= 36 ? 'rw-bad' : '') }, { k: 'star_good', f: F.pct }, { k: 'star_hr' }]));
+dash.draw('startable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'star_swings', f: F.int }, { k: 'star_pg', f: F.d1 }, { k: 'star_miss', f: F.pct }, { k: 'star_nohit', f: F.pct }, { k: 'star_hit', f: F.pct, cls: (d) => (d.star_hit >= 44 ? 'rw-good' : d.star_hit <= 36 ? 'rw-bad' : '') }, { k: 'star_rps', f: F.d2, cls: (d) => (d.star_rps >= 0.15 ? 'rw-good' : d.star_rps <= 0.06 ? 'rw-bad' : '') }, { k: 'star_good', f: F.pct }, { k: 'star_hr' }]));
 
 dash.draw('slggap', (el) => diverge(el, 'char_compare', { base: 0, value: (d) => d.d_SLG, text: (d) => F.signedavg(d.d_SLG), aria: 'Slugging gap between league play and competitive Superstars Off for each character', tip: (d) => [d.name, `League SLG ${F.avg(d.lg_SLG)} · Comp ${F.avg(d.so_SLG)}`, `League AVG ${F.avg(d.lg_AVG)} · Comp ${F.avg(d.so_AVG)}`, `HR per AB ${F.pct(d.lg_HR)} vs ${F.pct(d.so_HR)}`, `${F.int(d.lg_AB)} league at-bats`] }));
 dash.draw('cctable', (el) => table(el, 'char_compare', [
