@@ -34,7 +34,7 @@ for gid,d in ev.groupby("game_id"):
     lastev=d.sort_values("event_num").iloc[-1]
     walkoff= hw and lastev.half_inning==1 and (g.home_score-g.away_score)<=4
     rows.append(dict(game_id=gid,winner=NAME[winner],loser=NAME[loser],deficit=int(deficit),score=f"{max(g.home_score,g.away_score)}–{min(g.home_score,g.away_score)}",
-        inning_max_def=int(d.loc[diff.idxmin(),"inning"]),date=pd.to_datetime(g.date_time_start,unit="s").strftime("%b %-d, %Y"),
+        inning_max_def=int(d.loc[diff.idxmin(),"inning"]),date=pd.to_datetime(g.date_time_start,unit="s").strftime("%b %d, %Y").replace(" 0"," "),
         walkoff=walkoff,innings=int(g.innings_played),sel=int(g.innings_selected)))
 cb=pd.DataFrame(rows); cb["tag_set"]=cb.game_id.map(pg.drop_duplicates("game_id").set_index("game_id").tag_set_id).map(SETS)
 cb.to_csv("games_clutch.csv",index=False)
@@ -47,6 +47,6 @@ pa["bname"]=pa.batter.map(NAME); pa["pname"]=pa.pitcher.map(NAME)
 RES={1:"strikeout",2:"walk",3:"hit by pitch",7:"single",8:"double",9:"triple",10:"home run",11:"error",12:"error",14:"sac fly",4:"out",5:"flyout",6:"lineout",13:"bunt",15:"double play",16:"foul out"}
 pa["res"]=pa.result_of_ab.map(RES)
 top=pa.sort_values("wpa",ascending=False).head(10)
-top=top.assign(date=top.game_id.map(lambda g:pd.to_datetime(game.loc[g,"date_time_start"],unit="s").strftime("%b %-d, %Y")),score_before=top.bat_score.astype(int).astype(str)+"–"+top.fld_score.astype(int).astype(str))
+top=top.assign(date=top.game_id.map(lambda g:pd.to_datetime(game.loc[g,"date_time_start"],unit="s").strftime("%b %d, %Y").replace(" 0"," ")),score_before=top.bat_score.astype(int).astype(str)+"–"+top.fld_score.astype(int).astype(str))
 print(top[["bname","pname","res","inning","half_inning","outs","score_before","wpa","date"]].to_string(index=False))
 top[["game_id","bname","pname","res","inning","half_inning","outs","score_before","wpa","date"]].to_csv("top_plays.csv",index=False)

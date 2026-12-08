@@ -11,7 +11,7 @@ def same(a, b):
 total = 0
 for new, old in pairs:
     if not os.path.exists(old): print(f"{new}: no published copy"); continue
-    A, B = json.load(open(new)), json.load(open(old))
+    A, B = json.load(open(new, encoding="utf-8")), json.load(open(old, encoding="utf-8"))
     A = A if isinstance(A, list) else [A]; B = B if isinstance(B, list) else [B]
     bad = []
     if len(A) != len(B): bad.append(f"row count {len(A)} vs published {len(B)}")

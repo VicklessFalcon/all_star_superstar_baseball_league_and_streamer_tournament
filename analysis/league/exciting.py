@@ -11,4 +11,4 @@ g=gc.set_index('game_id').join(S,how='inner')
 avg=round(g.excite.mean(),1); n=len(g)
 g=g.sort_values('excite',ascending=False).head(10).reset_index()
 rows=[dict(winner=r.winner,loser=r.loser,score=r.score,innings=int(r.innings),walkoff=bool(r.walkoff),mode={'ASSBLAST':'S1','ASSBLAST2':'S2'}[r.tag_set],date=r.date,lead_changes=int(r.lead_changes),ties=int(r.ties),excite=round(float(r.excite),1)) for r in g.itertuples()]
-json.dump(dict(avg=avg,games=n,rows=rows),open('out/exciting.json','w'),ensure_ascii=False); print(avg,n); [print(x) for x in rows]
+json.dump(dict(avg=avg,games=n,rows=rows),open('out/exciting.json','w',encoding='utf-8'),ensure_ascii=False); print(avg,n); [print(x) for x in rows]

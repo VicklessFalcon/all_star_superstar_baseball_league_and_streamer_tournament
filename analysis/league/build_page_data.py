@@ -51,6 +51,7 @@ tp["situation"]=tp.apply(lambda r:f"{'Top' if r.half_inning==0 else 'Bot'} {r.in
 tp=tp.rename(columns={"bname":"batter","pname":"pitcher","res":"play"})
 D["top_plays"]=tp[["batter","pitcher","play","situation","wpa_pct","date"]]
 cbt=cb.sort_values(["deficit","game_id"],ascending=[False,True]).head(8)
+cbt=cbt.assign(tag_set=cbt.tag_set.replace({"ASSBLAST":"S1","ASSBLAST2":"S2"}))
 D["comebacks"]=cbt[["winner","loser","deficit","score","date","tag_set","walkoff"]].assign(walkoff=lambda d:np.where(d.walkoff,"Walk-off",""))
 ex=pd.read_csv("experience.csv").rename(columns={"mean":"Wpct","size":"G"}); ex["Wpct"]=ex.Wpct.round(3); D["experience"]=ex
 h=pd.read_csv("h2h.csv"); D["h2h"]=h
@@ -62,7 +63,7 @@ pt=pd.read_csv("pitch_type_league.csv").rename(columns={"pt":"pitch"}); pt["shar
 for c in ["whiff","zone","chase"]: pt[c]=(100*pt[c]).round(1)
 D["pitch_types"]=pt.sort_values("n",ascending=False)
 for k,v in D.items():
-    json.dump(json.loads(v.to_json(orient="records")),open(f"out/{k}.json","w"))
+    json.dump(json.loads(v.to_json(orient="records")),open(f"out/{k}.json","w",encoding="utf-8"))
     print(k,len(v))
 print(P[["name","Wpct","OPSp","wRCp","WPA","sos","walkoffs","comebacks","top_captain"]].to_string(index=False))
 print(lg)

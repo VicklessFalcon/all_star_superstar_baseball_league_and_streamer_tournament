@@ -6,8 +6,8 @@ import pandas as pd
 with contextlib.redirect_stdout(io.StringIO()):
     from counts import NAME
 
-def load(n): return json.load(open(f"out/{n}.json"))
-def save(n, d): json.dump(d, open(f"out/{n}.json", "w"), ensure_ascii=False)
+def load(n): return json.load(open(f"out/{n}.json", encoding="utf-8"))
+def save(n, d): json.dump(d, open(f"out/{n}.json", "w", encoding="utf-8"), ensure_ascii=False)
 
 P, L, ER = load("players"), load("league"), load("eras")
 

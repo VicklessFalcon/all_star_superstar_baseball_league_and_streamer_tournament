@@ -30,7 +30,7 @@ w=w[["swing","bin","n","perfect","nice","sour","hit"]]; print(w.to_string(index=
 json.dump(json.loads(w.to_json(orient="records")),open("out/contact_window.json","w"))
 # depth relative to own usual
 nb["zc"]=nb.bz-nb.groupby("name").bz.transform("mean")
-L=["Much shallower","Shallower","Usual spot","Deeper","Much deeper"]
+L=["Z 0.4+ below usual","Z 0.1–0.4 below","Usual Z (±0.1)","Z 0.1–0.4 above","Z 0.4+ above usual"]
 nb["depth"]=pd.cut(nb.zc,[-3,-0.4,-0.1,0.1,0.4,3],labels=L)
 c=c.merge(nb[["id","depth"]],on="id")
 a=nb.groupby("depth",observed=True).apply(lambda d:pd.Series(dict(pitches=len(d),zone=100*d.zone.mean(),chase=100*d[~d.zone].swing.mean(),whiff=100*d.whiff.sum()/d.swing.sum())))

@@ -1,9 +1,9 @@
 import pandas as pd, json
-P=pd.DataFrame(json.load(open("out/players.json")))
-pos=pd.DataFrame(json.load(open("out/positioning.json")))[["name","lined_up","slap_lined","charge_lined","z","track"]]
+P=pd.DataFrame(json.load(open("out/players.json",encoding="utf-8")))
+pos=pd.DataFrame(json.load(open("out/positioning.json",encoding="utf-8")))[["name","lined_up","slap_lined","charge_lined","z","track"]]
 P=P.merge(pos,on="name")
 P.loc[P.steals<10,"steal_pct"]=None
-P=P.drop(columns=[c for c in ["called_p","chase_ind","csw","jam","hit_allowed","star_swings","star_pg","star_miss","star_foul","star_fair","star_good","star_hit","star_burned","star_hr","fp_ball_take","early_ball_take","two_k_ball_take","two_k_adjust","zone_contact"] if c in P.columns])
+P=P.drop(columns=[c for c in ["called_p","chase_ind","csw","jam","hit_allowed","star_swings","star_pg","star_miss","star_foul","star_fair","star_good","star_hit","star_burned","star_hr","fp_ball_take","early_ball_take","two_k_ball_take","two_k_adjust","zone_contact","star_rps","star_nohit","star_out","rpg","rapg","dp_pg","dp_air_pg"] if c in P.columns])
 X=pd.read_csv("pitching_extra.csv").rename(columns={"pitcher":"name"})[["name","called","chase_ind","csw","jam","hit_allowed"]]
 P=P.merge(X,on="name",how="left")
 A=pd.read_csv("approach_extra.csv")[["name","fp_ball_take","early_ball_take","two_k_ball_take","two_k_adjust","zone_contact"]]
@@ -15,12 +15,12 @@ ST=ST.merge(pd.read_csv("star_eff.csv")[["name","rps"]].rename(columns={"rps":"s
 ST=ST[["name","star_pg","star_hit","star_miss","star_nohit","star_rps","star_good"]]
 P=P.merge(ST,on="name",how="left")
 P=P.drop(columns=[c for c in ["early_sour","two_k_sour"] if c in P]).merge(pd.read_csv("sour_extra.csv")[["name","early_sour"]],on="name",how="left")
-P=P.merge(pd.read_csv("fielding_extra.csv")[["name","oae100","bunt_hits_pg","fc_pg","dp_rate","wall_jump_outs","mfs","y_bunt","x_bunt","bunt_hit_rate"]],on="name",how="left")
+P=P.merge(pd.DataFrame(json.load(open("out/fielding.json",encoding="utf-8")))[["name","oae100","bunt_hits_pg","fc_pg","dp_rate","wall_jump_outs","mfs","y_bunt","x_bunt","bunt_hit_rate"]],on="name",how="left")
 P=P.merge(pd.read_csv("dp_extra.csv")[["name","dp_pg","dp_air_pg"]],on="name",how="left")
 P=P.merge(pd.read_csv("runs_pg.csv")[["name","rpg","rapg"]],on="name",how="left")
 P=P.merge(pd.read_csv("frame_extra.csv")[["name","slap45","pullch78"]],on="name",how="left")
 P["ISO"]=(P.SLG-P.AVG).round(3); P["HR_pg"]=(P.HR/P.G).round(2)
-E=pd.DataFrame(json.load(open("out/eras.json")))
+E=pd.DataFrame(json.load(open("out/eras.json",encoding="utf-8")))
 # (category, field, label, direction, fmt)
 M=[("Record","Wpct","Win %",1,"avg"),("Record","rpg","Runs per game",1,"d2"),("Record","rapg","Runs allowed per game",-1,"d2"),("Record","G","Total games (experience)",1,"int"),
 ("Batting","wRCp","wRC+",1,"int"),("Batting","OPSp","OPS+",1,"int"),("Batting","AVG","Batting average",1,"avg"),("Batting","OBP","On-base %",1,"avg"),("Batting","SLG","Slugging",1,"avg"),("Batting","ISO","Isolated power (ISO)",1,"avg"),("Batting","HR_pg","Home runs per game",1,"d2"),("Batting","star_hit","Star hit rate",1,"pct"),("Batting","star_rps","Runs added per star swing",1,"d2"),("Batting","star_nohit","Stars fouled off or caught for outs",-1,"pct"),("Batting","star_miss","Stars burned (missed)",-1,"pct"),("Batting","star_good","Star contact nice/perfect",1,"pct"),("Batting","star_pg","Star swings per game",1,"d1"),

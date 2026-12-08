@@ -3,7 +3,7 @@
 These build every number on the recap (`index.html`) and player reports (`players.html`).
 
 ## Setup
-- Python 3 with pandas, numpy and scikit-learn.
+- Python 3 with pandas, numpy and scikit-learn. On Windows the scripts write UTF-8 explicitly, so the en-dashes in labels survive.
 - A CSV export of the league games from Project Rio (the `assb_export` folder: event, pitch_summary, contact_summary, fielding_summary, runner, game, game_history, character_game_summary, character, roster_users, players).
 - By default the scripts look for `MyRioProjects/assb_export` next to this repo (`MyRioProjects/assb-site`). Otherwise set `RIO_EXPORT` to the folder.
 
@@ -35,6 +35,13 @@ The outs above expected model also exists as a standalone script: `../outs_above
 
 ## Snapshots
 `snapshots/` keeps the season 2 results of three calculations whose original scripts were lost: `pitching_extra.csv`, `approach_extra.csv` and `star_extra.csv`. Step 11b rebuilds them from the export, and the later steps now read the rebuilt files, so new games update these measures too. The snapshots stay only as a reference: after step 11b, `python check_snapshots.py` should print `ALL MATCH` on the season 2 data.
+
+## Still missing (found in a from-scratch test, Dec 2026)
+A full run on the season 2 export rebuilt everything above, but a few inputs have no script yet. To finish that run they were copied from the published `data/` files, so these fields aren't independently checked:
+- Step 7 (`build_page_data.py`) reads `field_run.csv` (steals, caught, plays, errors, double plays), `sos.csv`, `pitch_mix.csv`, `experience.csv` and `pitch_type_league.csv`, and nothing writes them.
+- Nothing writes `out/eras.json`, which `runs_pg.py`, `publish_extras.py` and `scout.py` read.
+- The baserunning fields in `players.json` (`stolen`, `steals_pg`, `back_to_base`, `perfect_steals`, `scramble`, `steal_inning_ended`, the `lone_*` and `back_multi` fields, and `steal_pct` as stolen ÷ (stolen + caught)) come from a lost steals step.
+Until those are rewritten, keep the published copies of those files when updating the site.
 
 ## Checked
 On the season 2 data, these steps reproduce `data/report/ranks.json` byte for byte and the values in `data/players.json`, `league.json`, `eras.json` and `fielding.json`.
