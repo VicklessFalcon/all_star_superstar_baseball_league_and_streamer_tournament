@@ -195,10 +195,17 @@ dash.draw('rvtable', (el) => table(el, 'players', [
 dash.draw('aptable', (el) => {
   const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null;
   const cols = [
-    { k: 'name' }, { k: 'chase', f: F.pct, cls: (d) => rel(d, lg, 'chase', false) }, { k: 'watch', f: F.pct, cls: (d) => rel(d, lg, 'watch', false) }, { k: 'whiff', f: F.pct, cls: (d) => rel(d, lg, 'whiff', false) }, { k: 'first_take', f: F.pct, cls: (d) => rel(d, lg, 'first_take', true) },
-    { k: 'csw', f: F.pct, cls: (d) => rel(d, lg, 'csw', true) }, { k: 'called_p', f: F.pct, cls: (d) => (!lg ? '' : d.called_p - lg.called_p >= 1 ? 'rw-good' : d.called_p - lg.called_p <= -1 ? 'rw-bad' : '') }, { k: 'chase_ind', f: F.pct, cls: (d) => rel(d, lg, 'chase_ind', true) }, { k: 'whiff_ind', f: F.pct, cls: (d) => (lg ? rel(d, { whiff_ind: lg.whiff }, 'whiff_ind', true) : '') }, { k: 'jam', f: F.pct, cls: (d) => rel(d, lg, 'jam', true) }, { k: 'hit_allowed', f: F.avg, cls: (d) => (d.hit_allowed <= 0.355 ? 'rw-good' : d.hit_allowed >= 0.40 ? 'rw-bad' : '') }, { k: 'first_strike', f: F.pct, cls: (d) => rel(d, lg, 'first_strike', true) }
+    { k: 'name' }, { k: 'chase', f: F.pct, cls: (d) => rel(d, lg, 'chase', false) }, { k: 'watch', f: F.pct, cls: (d) => rel(d, lg, 'watch', false) }, { k: 'whiff', f: F.pct, cls: (d) => rel(d, lg, 'whiff', false) }, { k: 'first_take', f: F.pct, cls: (d) => rel(d, lg, 'first_take', true) }
   ];
   table(el, 'players', cols, null, (a, b) => a.chase - b.chase); leagueRow(el, cols);   // sorted by chase rate, lowest first
+});
+
+dash.draw('pitchtable', (el) => {
+  const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null;
+  const cols = [
+    { k: 'name' }, { k: 'csw', f: F.pct, cls: (d) => rel(d, lg, 'csw', true) }, { k: 'called_p', f: F.pct, cls: (d) => (!lg ? '' : d.called_p - lg.called_p >= 1 ? 'rw-good' : d.called_p - lg.called_p <= -1 ? 'rw-bad' : '') }, { k: 'chase_ind', f: F.pct, cls: (d) => rel(d, lg, 'chase_ind', true) }, { k: 'whiff_ind', f: F.pct, cls: (d) => (lg ? rel(d, { whiff_ind: lg.whiff }, 'whiff_ind', true) : '') }, { k: 'jam', f: F.pct, cls: (d) => rel(d, lg, 'jam', true) }, { k: 'hit_allowed', f: F.avg, cls: (d) => (d.hit_allowed <= 0.355 ? 'rw-good' : d.hit_allowed >= 0.40 ? 'rw-bad' : '') }, { k: 'first_strike', f: F.pct, cls: (d) => rel(d, lg, 'first_strike', true) }
+  ];
+  table(el, 'players', cols, null, (a, b) => b.csw - a.csw); leagueRow(el, cols);   // sorted by CSW, highest first
 });
 
 dash.draw('cttable', (el) => {
