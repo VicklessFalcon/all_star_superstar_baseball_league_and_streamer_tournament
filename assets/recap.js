@@ -31,14 +31,15 @@ window.RW = (function () {
       hide() { t.hidden = true; }
     };
   }
-  function table(el, id, cols, filter) {
+  function table(el, id, cols, filter, sort) {
     const r = dash.data(id);
     if (r.status !== 'ok') {
       el.replaceChildren();
       if (r.status === 'error') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length; td.className = 'rw-err'; td.textContent = 'This table didn’t load.'; tr.appendChild(td); el.appendChild(tr); }
       return;
     }
-    const rows = filter ? r.data.filter(filter) : r.data;
+    let rows = filter ? r.data.filter(filter) : r.data;
+    if (sort) rows = rows.slice().sort(sort);
     el.replaceChildren(...rows.map((d) => {
       const tr = document.createElement('tr');
       cols.forEach((c) => { const td = document.createElement('td'); const v = c.get ? c.get(d) : d[c.k]; td.textContent = v == null ? '—' : (c.f ? c.f(v) : v); if (c.cls) td.className = c.cls(d) || ''; tr.appendChild(td); });
@@ -197,7 +198,7 @@ dash.draw('aptable', (el) => {
     { k: 'name' }, { k: 'chase', f: F.pct, cls: (d) => rel(d, lg, 'chase', false) }, { k: 'watch', f: F.pct, cls: (d) => rel(d, lg, 'watch', false) }, { k: 'whiff', f: F.pct, cls: (d) => rel(d, lg, 'whiff', false) }, { k: 'first_take', f: F.pct, cls: (d) => rel(d, lg, 'first_take', true) },
     { k: 'csw', f: F.pct, cls: (d) => rel(d, lg, 'csw', true) }, { k: 'called_p', f: F.pct, cls: (d) => (!lg ? '' : d.called_p - lg.called_p >= 1 ? 'rw-good' : d.called_p - lg.called_p <= -1 ? 'rw-bad' : '') }, { k: 'chase_ind', f: F.pct, cls: (d) => rel(d, lg, 'chase_ind', true) }, { k: 'whiff_ind', f: F.pct, cls: (d) => (lg ? rel(d, { whiff_ind: lg.whiff }, 'whiff_ind', true) : '') }, { k: 'jam', f: F.pct, cls: (d) => rel(d, lg, 'jam', true) }, { k: 'hit_allowed', f: F.avg, cls: (d) => (d.hit_allowed <= 0.355 ? 'rw-good' : d.hit_allowed >= 0.40 ? 'rw-bad' : '') }, { k: 'first_strike', f: F.pct, cls: (d) => rel(d, lg, 'first_strike', true) }
   ];
-  table(el, 'players', cols); leagueRow(el, cols);
+  table(el, 'players', cols, null, (a, b) => a.chase - b.chase); leagueRow(el, cols);   // sorted by chase rate, lowest first
 });
 
 dash.draw('cttable', (el) => {
