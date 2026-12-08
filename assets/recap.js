@@ -314,7 +314,10 @@ dash.draw('fdtable', (el) => {
 dash.draw('twoktable', (el) => { const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null; const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'fp_ball_take', true) }, { k: 'early_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'early_ball_take', true) }, { k: 'two_k_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'two_k_ball_take', true) }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct, cls: (d) => rel(d, lg, 'zone_contact', true) }, { k: 'early_sour', f: F.pct, cls: (d) => rel(d, lg, 'early_sour', false) }, { k: 'two_k_sour', f: F.pct, cls: (d) => rel(d, lg, 'two_k_sour', false) }]; table(el, 'players', cols); leagueRow(el, cols); });
 
 dash.draw('fieldtable', (el) => {
-  table(el, 'fielding', [{ k: 'name' }, { k: 'oae', f: F.signed }, { k: 'oae100', f: F.s1, cls: (d) => (d.name === 'League' ? '' : d.oae100 >= 1 ? 'rw-good' : d.oae100 <= -1 ? 'rw-bad' : '') }, { k: 'wall_jump_outs', f: F.int }, { k: 'dp_rate', f: F.pct }, { k: 'fc_pg', f: F.d2 }, { k: 'bunt_hit_rate', f: F.pct }, { k: 'y_bunt', f: F.pct }, { k: 'x_bunt', f: F.pct }, { k: 'mfs', f: F.pct }]);
+  const r = dash.data('fielding'); const lg = r.status === 'ok' ? r.data.find((d) => d.name === 'League') : null;
+  const c = (k, hi, cut) => (d) => (d.name === 'League' ? '' : rel(d, lg, k, hi, cut));
+  table(el, 'fielding', [{ k: 'name' }, { k: 'oae', f: F.signed }, { k: 'oae100', f: F.s1, cls: (d) => (d.name === 'League' ? '' : d.oae100 >= 1 ? 'rw-good' : d.oae100 <= -1 ? 'rw-bad' : '') }, { k: 'wall_jump_outs', f: F.int }, { k: 'dp_rate', f: F.pct, cls: c('dp_rate', true, 3) }, { k: 'fc_pg', f: F.d2, cls: c('fc_pg', false, 0.05) }, { k: 'bunt_hit_rate', f: F.pct, cls: c('bunt_hit_rate', false, 4) }, { k: 'y_bunt', f: F.pct, cls: c('y_bunt', true, 10) },
+    { k: 'x_bunt', f: F.pct, cls: (d) => (d.name === 'League' ? '' : d.x_bunt >= 5 && d.x_bunt <= 10 ? 'rw-good' : d.x_bunt < 2 || d.x_bunt > 15 ? 'rw-bad' : '') }, { k: 'mfs', f: F.pct, cls: c('mfs', true, 3) }]);
   const last = el.lastElementChild; if (last) last.style.fontWeight = '600';
 });
 
