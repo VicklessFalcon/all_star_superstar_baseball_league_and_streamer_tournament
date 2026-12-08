@@ -248,7 +248,7 @@ window.DASH_PARAMS = { player: 'GrandPooBear' };
   });
   function topList(el, best) {
     const r = dash.data('ranks'); el.replaceChildren(); if (r.status !== 'ok') return;
-    r.data.filter((d) => d.player === who() && d.rank != null && d.category !== 'Record' && d.category !== 'Clutch & value')
+    r.data.filter((d) => d.player === who() && d.rank != null && d.category !== 'Record' && d.category !== 'Clutch & value' && d.metric !== 'RA9' && d.metric !== 'WHIP')
       .sort((a, b) => (best ? a.rank - b.rank : b.rank - a.rank) || (b.weight || 0) - (a.weight || 0)).slice(0, 5)
       .forEach((d) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = d.label; li.append(b, ` — ${fmt(d, d.value)} (${ord(d.rank)} of ${d.of}, league avg ${fmtAvg(d, d.league_avg)})`); el.appendChild(li); });
   }
