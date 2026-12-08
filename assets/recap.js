@@ -300,7 +300,16 @@ dash.draw('h2htable', (el) => {
   });
 });
 
-dash.draw('fdtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'steals' }, { k: 'steals_pg', f: F.d2 }, { k: 'stolen' }, { k: 'caught' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' }, { k: 'perfect_steals' }, { k: 'steal_pct', f: F.avg }, { k: 'dp_pg', f: F.d2 }, { k: 'dp_air_pg', f: F.d2 }]));
+dash.draw('fdtable', (el) => {
+  // league values: attempts per game and success pooled over all players; double plays from league.json
+  const P = dash.data('players'), L = dash.data('league'); let lg = null;
+  if (P.status === 'ok' && L.status === 'ok') {
+    const sum = (k) => P.data.reduce((s, d) => s + (d[k] || 0), 0);
+    lg = { steals_pg: sum('steals') / sum('G'), steal_pct: sum('stolen') / (sum('stolen') + sum('caught')), dp_pg: L.data[0].dp_pg, dp_air_pg: L.data[0].dp_air_pg };
+  }
+  table(el, 'players', [{ k: 'name' }, { k: 'steals' }, { k: 'steals_pg', f: F.d2, cls: (d) => rel(d, lg, 'steals_pg', true, 0.3) }, { k: 'stolen' }, { k: 'caught' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' }, { k: 'perfect_steals' },
+    { k: 'steal_pct', f: F.avg, cls: (d) => (d.steals < 10 ? '' : rel(d, lg, 'steal_pct', true, 0.05)) }, { k: 'dp_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_pg', false, 0.1) }, { k: 'dp_air_pg', f: F.d2, cls: (d) => rel(d, lg, 'dp_air_pg', false, 0.1) }]);
+});
 
 dash.draw('twoktable', (el) => { const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null; const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'fp_ball_take', true) }, { k: 'early_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'early_ball_take', true) }, { k: 'two_k_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'two_k_ball_take', true) }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct, cls: (d) => rel(d, lg, 'zone_contact', true) }, { k: 'early_sour', f: F.pct, cls: (d) => rel(d, lg, 'early_sour', false) }, { k: 'two_k_sour', f: F.pct, cls: (d) => rel(d, lg, 'two_k_sour', false) }]; table(el, 'players', cols); leagueRow(el, cols); });
 
@@ -309,7 +318,7 @@ dash.draw('fieldtable', (el) => {
   const last = el.lastElementChild; if (last) last.style.fontWeight = '600';
 });
 
-dash.draw('extable', (el) => {
+dash.draw('excitetable', (el) => {
   const r = dash.data('exciting'); el.replaceChildren(); if (r.status !== 'ok') return;
   r.data.rows.forEach((d) => {
     const tr = document.createElement('tr');
