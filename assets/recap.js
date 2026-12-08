@@ -299,7 +299,7 @@ dash.draw('fdtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'steals' 
 dash.draw('twoktable', (el) => { const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct }, { k: 'early_ball_take', f: F.pct }, { k: 'two_k_ball_take', f: F.pct }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct }, { k: 'early_sour', f: F.pct }, { k: 'two_k_sour', f: F.pct }]; table(el, 'players', cols); leagueRow(el, cols); });
 
 dash.draw('fieldtable', (el) => {
-  table(el, 'fielding', [{ k: 'name' }, { k: 'oae', f: F.signed }, { k: 'oae100', f: F.s1, cls: (d) => (d.name === 'League' ? '' : d.oae100 >= 1 ? 'rw-good' : d.oae100 <= -1 ? 'rw-bad' : '') }, { k: 'dp_rate', f: F.pct }, { k: 'bunt_hits_pg', f: F.d2 }, { k: 'bunt_hit_rate', f: F.pct }, { k: 'fc_pg', f: F.d2 }, { k: 'wall_jump_outs', f: F.int }, { k: 'mfs', f: F.pct }, { k: 'y_bunt', f: F.pct }]);
+  table(el, 'fielding', [{ k: 'name' }, { k: 'oae', f: F.signed }, { k: 'oae100', f: F.s1, cls: (d) => (d.name === 'League' ? '' : d.oae100 >= 1 ? 'rw-good' : d.oae100 <= -1 ? 'rw-bad' : '') }, { k: 'wall_jump_outs', f: F.int }, { k: 'dp_rate', f: F.pct }, { k: 'fc_pg', f: F.d2 }, { k: 'bunt_hit_rate', f: F.pct }, { k: 'y_bunt', f: F.pct }, { k: 'x_bunt', f: F.pct }, { k: 'mfs', f: F.pct }]);
   const last = el.lastElementChild; if (last) last.style.fontWeight = '600';
 });
 
