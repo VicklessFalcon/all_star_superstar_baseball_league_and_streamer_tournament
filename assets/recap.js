@@ -105,7 +105,7 @@ dash.draw('lgmode', (el) => legend(el, MODES.map((m, i) => [m[1], i])));
 dash.draw('lgre', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
 dash.draw('lgtm', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
 dash.draw('lgcw', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
-const rel = (d, lg, k, higherBetter) => { if (!lg) return ''; const diff = d[k] - lg[k]; if (Math.abs(diff) < 2) return ''; return (diff > 0) === higherBetter ? 'rw-good' : 'rw-bad'; };
+const rel = (d, lg, k, higherBetter, cut = 2) => { if (!lg || lg[k] == null || d[k] == null) return ''; const diff = d[k] - lg[k]; if (Math.abs(diff) < cut) return ''; return (diff > 0) === higherBetter ? 'rw-good' : 'rw-bad'; };
 
 dash.draw('v', (el) => {
   const r = dash.data(el.dataset.source);
@@ -187,7 +187,13 @@ dash.draw('aptable', (el) => {
   table(el, 'players', cols); leagueRow(el, cols);
 });
 
-dash.draw('cttable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'contacts', f: F.int }, { k: 'perfect', f: F.pct }, { k: 'nice', f: F.pct }, { k: 'sour', f: F.pct }, { k: 'power', f: F.d1 }, { k: 'hit_rate', f: F.avg }]));
+dash.draw('cttable', (el) => {
+  // league value for each column = contact-weighted average over all players
+  const P = dash.data('players'); let lg = null;
+  if (P.status === 'ok') { const n = P.data.reduce((s, d) => s + d.contacts, 0); lg = {}; ['perfect', 'nice', 'sour', 'power', 'hit_rate'].forEach((k) => { lg[k] = P.data.reduce((s, d) => s + d[k] * d.contacts, 0) / n; }); }
+  table(el, 'players', [{ k: 'name' }, { k: 'contacts', f: F.int }, { k: 'perfect', f: F.pct, cls: (d) => rel(d, lg, 'perfect', true, 0.5) }, { k: 'nice', f: F.pct, cls: (d) => rel(d, lg, 'nice', true) },
+    { k: 'sour', f: F.pct, cls: (d) => rel(d, lg, 'sour', false) }, { k: 'power', f: F.d1, cls: (d) => rel(d, lg, 'power', true, 1.5) }, { k: 'hit_rate', f: F.avg, cls: (d) => rel(d, lg, 'hit_rate', true, 0.015) }]);
+});
 
 dash.draw('timing', (el) => lines(el, 'timing', {
   x: (d) => d.frame, y: (d) => d.hit, series: ['Slap', 'Charge'], xt: 9, xlab: 'Frame of swing at contact',
@@ -296,7 +302,7 @@ dash.draw('h2htable', (el) => {
 
 dash.draw('fdtable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'steals' }, { k: 'steals_pg', f: F.d2 }, { k: 'stolen' }, { k: 'caught' }, { k: 'back_to_base' }, { k: 'steal_inning_ended' }, { k: 'scramble' }, { k: 'perfect_steals' }, { k: 'steal_pct', f: F.avg }, { k: 'dp_pg', f: F.d2 }, { k: 'dp_air_pg', f: F.d2 }]));
 
-dash.draw('twoktable', (el) => { const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct }, { k: 'early_ball_take', f: F.pct }, { k: 'two_k_ball_take', f: F.pct }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct }, { k: 'early_sour', f: F.pct }, { k: 'two_k_sour', f: F.pct }]; table(el, 'players', cols); leagueRow(el, cols); });
+dash.draw('twoktable', (el) => { const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null; const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'fp_ball_take', true) }, { k: 'early_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'early_ball_take', true) }, { k: 'two_k_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'two_k_ball_take', true) }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct, cls: (d) => rel(d, lg, 'zone_contact', true) }, { k: 'early_sour', f: F.pct, cls: (d) => rel(d, lg, 'early_sour', false) }, { k: 'two_k_sour', f: F.pct, cls: (d) => rel(d, lg, 'two_k_sour', false) }]; table(el, 'players', cols); leagueRow(el, cols); });
 
 dash.draw('fieldtable', (el) => {
   table(el, 'fielding', [{ k: 'name' }, { k: 'oae', f: F.signed }, { k: 'oae100', f: F.s1, cls: (d) => (d.name === 'League' ? '' : d.oae100 >= 1 ? 'rw-good' : d.oae100 <= -1 ? 'rw-bad' : '') }, { k: 'wall_jump_outs', f: F.int }, { k: 'dp_rate', f: F.pct }, { k: 'fc_pg', f: F.d2 }, { k: 'bunt_hit_rate', f: F.pct }, { k: 'y_bunt', f: F.pct }, { k: 'x_bunt', f: F.pct }, { k: 'mfs', f: F.pct }]);
