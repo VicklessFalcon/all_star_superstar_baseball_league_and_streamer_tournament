@@ -303,6 +303,15 @@ dash.draw('fieldtable', (el) => {
   const last = el.lastElementChild; if (last) last.style.fontWeight = '600';
 });
 
+dash.draw('extable', (el) => {
+  const r = dash.data('exciting'); el.replaceChildren(); if (r.status !== 'ok') return;
+  r.data.rows.forEach((d) => {
+    const tr = document.createElement('tr');
+    [d.winner, d.loser, d.walkoff ? `${d.score}, walk-off` : d.score, d.innings, d.lead_changes, d.ties, F.d1(d.excite), d.mode, d.date].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    el.appendChild(tr);
+  });
+});
+
 dash.draw('counttable', (el) => {
   const r = dash.data('counts'); el.replaceChildren(); if (r.status !== 'ok') return;
   const keys = ['c00', 'c10', 'c20', 'c30', 'c01', 'c11', 'c21', 'c31', 'c02', 'c12', 'c22', 'c32'];
