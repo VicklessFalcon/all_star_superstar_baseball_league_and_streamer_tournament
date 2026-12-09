@@ -44,15 +44,17 @@ ORDER={"Batting":["wRCp","OPSp","AVG","OBP","SLG","ISO","HR_pg"],"Star swings":[
 pos={(c,f):i for c,fs in ORDER.items() for i,f in enumerate(fs)}
 M=sorted(M,key=lambda m:pos.get((m[0],m[1]),999))
 
-# direction 2 = closest to a target is best; targets are VicklessFalcon's manual fielding rates (Alex, Dec 9 2026)
-TARGET={"y_bunt":51.9,"x_bunt":5.9,"mfs":4.1}
+# direction 2 = inside a good range is best (shared top rank), then by distance outside it.
+# Ranges come from the top-10 Superstars Off S11-S15 regulars by win % (Alex approved Dec 9 2026); y_bunt is still ranked higher = better.
+RANGE={"y_bunt":(30,None),"x_bunt":(3,8),"mfs":(10,20)}
+def _out(s,f): lo,hi=RANGE[f]; return (lo-s).clip(lower=0)+((s-hi).clip(lower=0) if hi is not None else 0)
 rows=[]
 for cat,f,lab,d,fmt in M:
     s=P.set_index("name")[f]; avg=s.mean()
-    rk=(s-TARGET[f]).abs().rank(method="min") if d==2 else s.rank(ascending=(d==-1),method="min") if d!=0 else pd.Series(None,index=s.index)
+    rk=_out(s,f).round(6).rank(method="min") if d==2 else s.rank(ascending=(d==-1),method="min") if d!=0 else pd.Series(None,index=s.index)
     for n,v in s.items():
         rows.append(dict(player=n,category=cat,metric=f,label=lab,value=None if pd.isna(v) else round(float(v),3),league_avg=round(float(avg),3),
-                         rank=None if d==0 or pd.isna(v) else int(rk[n]),of=int(s.notna().sum()),better=("higher" if d==1 else "lower" if d==-1 else "target" if d==2 else "info"),fmt=fmt,**({"target":TARGET[f]} if f in TARGET else {})))
+                         rank=None if d==0 or pd.isna(v) else int(rk[n]),of=int(s.notna().sum()),better=("higher" if d==1 else "lower" if d==-1 else "range" if d==2 else "info"),fmt=fmt,**({"range":list(RANGE[f])} if f in RANGE else {})))
 R=pd.DataFrame(rows)
 # tiebreak weight for best/worst lists: how closely each measure tracks win % (|Spearman rho| across players)
 _w=R.pivot(index="player",columns="metric",values="value").astype(float)
