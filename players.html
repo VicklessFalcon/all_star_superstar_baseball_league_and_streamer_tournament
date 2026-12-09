@@ -137,9 +137,9 @@
     <dd><b>Double plays turned per chance</b> Share of ground balls with a runner on first and fewer than two outs that you turn into two or more outs.</dd>
     <dd><b>Fielder's choices per game</b> Fair balls that weren't hits where the batter reached safely but a runner was put out. Lower is better.</dd>
     <dd><b>Bunt hit rate allowed</b> Share of bunts against you where the batter reached safely, no runner was put out and there was no error. Lower is better.</dd>
-    <dd><b>Pitcher select (Y) on bunts</b> Share of fielded bunts where you pressed Y to take control of the pitcher.</dd>
-    <dd><b>Catcher select (X) on bunts</b> Share of fielded bunts where you pressed X to take control of the catcher. Not ranked, since more isn't better: the best bunt defenses use it on roughly 5–10% of bunts and rely on Y for the rest. The dot shows where you sit between the lowest and highest in the league.</dd>
-    <dd><b>Manual fielder select (MFS) per ball in play</b> Share of fielded fair balls where you manually switched to a different fielder. Not ranked: the dot shows where you sit between the lowest and highest in the league.</dd>
+    <dd><b>Pitcher select (Y) on bunts</b> Share of fielded bunts where you pressed Y to take control of the pitcher. Higher is better; the target is 51.9% or more.</dd>
+    <dd><b>Catcher select (X) on bunts</b> Share of fielded bunts where you pressed X to take control of the catcher. Ranked by how close you are to the 5.9% target, since too much X is as costly as none.</dd>
+    <dd><b>Manual fielder select (MFS) per ball in play</b> Share of fielded fair balls where you manually switched to a different fielder. Ranked by how close you are to the 4.1% target.</dd>
     <dt>Clutch &amp; value</dt>
     <dd><b>Win probability added</b> How much each plate appearance moved the chance of winning, as a batter and a pitcher, added up. +10 means plays worth about ten extra wins.</dd>
     <dd><b>Runs added batting / runs saved pitching</b> Runs above or below average, from how each plate appearance changed the expected runs in the inning (RE24).</dd>
@@ -219,7 +219,7 @@ window.DASH_PARAMS = { player: 'GrandPooBear' };
   function metricRow(r, all) {
     const row = document.createElement('div'); row.className = 'pr-row';
     const lab = document.createElement('div'); lab.className = 'pr-lab'; lab.textContent = r.label;
-    const sm = document.createElement('small'); sm.textContent = 'League avg ' + fmtAvg(r, r.league_avg); lab.appendChild(sm);
+    const sm = document.createElement('small'); sm.textContent = (r.target != null ? 'Target ' + fmt(r, r.target) + (r.better === 'higher' ? '+' : '') + ' · ' : '') + 'League avg ' + fmtAvg(r, r.league_avg); lab.appendChild(sm);
     const val = document.createElement('div'); val.className = 'pr-val'; val.textContent = fmt(r, r.value);
     const tr = document.createElement('div'); tr.className = 'pr-track';
     const fill = document.createElement('div'); fill.className = 'pr-fill';
