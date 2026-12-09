@@ -359,7 +359,7 @@ dash.draw('fdtable', (el) => {
 dash.draw('twoktable', (el) => { const L = dash.data('league'); const lg = L.status === 'ok' ? L.data[0] : null; const cols = [{ k: 'name' }, { k: 'fp_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'fp_ball_take', true) }, { k: 'early_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'early_ball_take', true) }, { k: 'two_k_ball_take', f: F.pct, cls: (d) => rel(d, lg, 'two_k_ball_take', true) }, { k: 'two_k_adjust', f: F.s1, cls: (d) => (d.two_k_adjust >= 6 ? 'rw-good' : d.two_k_adjust < 0 ? 'rw-bad' : '') }, { k: 'zone_contact', f: F.pct, cls: (d) => rel(d, lg, 'zone_contact', true) }, { k: 'early_sour', f: F.pct, cls: (d) => rel(d, lg, 'early_sour', false) }, { k: 'two_k_sour', f: F.pct, cls: (d) => rel(d, lg, 'two_k_sour', false) }]; table(el, 'players', cols, null, (a, b) => b.two_k_adjust - a.two_k_adjust); leagueRow(el, cols); });
 
 // manual fielding ranges from what the top-10 Superstars Off players (S11–S15) do: [green from, green to, orange below, orange above]
-const FRANGE = { y_bunt: [30, null, 10, null], x_bunt: [3, 8, 2, 10], mfs: [10, 20, 5, 25] };
+const FRANGE = { y_bunt: [30, null, 10, null], x_bunt: [3, 10, 1, 15], mfs: [10, 20, 5, 25] };
 dash.draw('fieldtable', (el) => {
   const r = dash.data('fielding'); const lg = r.status === 'ok' ? r.data.find((d) => d.name === 'League') : null;
   const c = (k, hi, cut) => (d) => (d.name === 'League' ? '' : rel(d, lg, k, hi, cut));
