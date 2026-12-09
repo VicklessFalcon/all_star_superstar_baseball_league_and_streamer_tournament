@@ -46,7 +46,7 @@ M=sorted(M,key=lambda m:pos.get((m[0],m[1]),999))
 
 # direction 2 = ranked by closeness to the middle of a good range.
 # Ranges come from the top-10 Superstars Off S11-S15 regulars by win % (Alex approved Dec 9 2026); y_bunt is still ranked higher = better.
-RANGE={"y_bunt":(30,None),"x_bunt":(3,8),"mfs":(10,20)}
+RANGE={"y_bunt":(30,None),"x_bunt":(3,10),"mfs":(10,20)}
 rows=[]
 for cat,f,lab,d,fmt in M:
     s=P.set_index("name")[f]; avg=s.mean()
