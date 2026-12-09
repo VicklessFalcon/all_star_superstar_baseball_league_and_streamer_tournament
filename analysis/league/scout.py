@@ -28,7 +28,7 @@ M=[("Record","Wpct","Win %",1,"avg"),("Record","rpg","Runs per game",1,"d2"),("R
 ("Contact & positioning","lined_up","Contact lined up",1,"pct"),("Contact & positioning","slap_lined","Slap swings lined up",1,"pct"),("Contact & positioning","charge_lined","Charge swings lined up",1,"pct"),("Contact & positioning","perfect","Perfect contact",1,"pct"),("Contact & positioning","sour","Sour contact",-1,"pct"),("Contact & positioning","power","Average ball power",1,"d1"),("Contact & positioning","hit_rate","Hit rate on contact",1,"avg"),("Contact & positioning","z","Depth in box (Z, higher = farther up)",1,"d2"),("Contact & positioning","slap45","Slaps at frames 4–5",1,"pct"),("Contact & positioning","pullch78","Pull-hitter charges at frames 7–8",1,"pct"),
 ("Pitching","RA9","Runs allowed per 9 (ERA)",-1,"d2"),("Pitching","WHIP","WHIP",-1,"d2"),("Pitching","pKpct","Strikeout rate",1,"pct"),("Pitching","whiff_ind","Misses induced",1,"pct"),("Pitching","csw","Called strikes + whiffs (CSW)",1,"pct"),("Pitching","called","Called strikes",1,"pct"),("Pitching","chase_ind","Chases induced",1,"pct"),("Pitching","jam","Jams induced (sour contact)",1,"pct"),("Pitching","hit_allowed","Hit rate allowed on contact",-1,"avg"),("Pitching","first_strike","First-pitch strikes",1,"pct"),
 ("Clutch & value","WPA","Win probability added",1,"s1"),("Clutch & value","RE24","Runs added batting",1,"signed"),("Clutch & value","RE24_pit","Runs saved pitching",1,"signed"),("Clutch & value","LC_OPS","Late & close OPS",1,"avg"),("Clutch & value","walkoffs","Walk-offs",1,"int"),("Clutch & value","comebacks","Comeback wins (down 3+)",1,"int"),
-("Fielding","oae100","Outs above expected per 100 balls in play",1,"s1"),("Fielding","dp_rate","Double plays turned per chance",1,"pct"),("Fielding","bunt_hit_rate","Bunt hit rate allowed",-1,"pct"),("Fielding","fc_pg","Fielder's choices per game",-1,"d2"),("Fielding","wall_jump_outs","Wall jumps caught",1,"int"),("Fielding","mfs","Manual fielder select (MFS) per ball in play",0,"pct"),("Fielding","y_bunt","Pitcher select (Y) on bunts",1,"pct"),("Fielding","x_bunt","Catcher select (X) on bunts",0,"pct"),
+("Fielding","oae100","Outs above expected per 100 balls in play",1,"s1"),("Fielding","dp_rate","Double plays turned per chance",1,"pct"),("Fielding","bunt_hit_rate","Bunt hit rate allowed",-1,"pct"),("Fielding","fc_pg","Fielder's choices per game",-1,"d2"),("Fielding","wall_jump_outs","Wall jumps caught",1,"int"),("Fielding","mfs","Manual fielder select (MFS) per ball in play",2,"pct"),("Fielding","y_bunt","Pitcher select (Y) on bunts",1,"pct"),("Fielding","x_bunt","Catcher select (X) on bunts",2,"pct"),
 ("Baserunning","stolen","Stolen bases",1,"int"),("Baserunning","steal_pct","Steal success",1,"avg"),("Baserunning","steals_pg","Steal attempts per game",1,"d2"),("Baserunning","dp_pg","Double plays hit into per game",-1,"d2"),("Baserunning","dp_air_pg","Doubled off on caught balls per game",-1,"d2")]
 P=P.merge(pd.read_csv("record_extra.csv")[["name","sos","top3_wpct","st_g","st_wpct","pro_g","pro_wins"]].rename(columns={"sos":"sos_x2"}),on="name",how="left")
 P["sos"]=P["sos_x2"]
@@ -44,13 +44,15 @@ ORDER={"Batting":["wRCp","OPSp","AVG","OBP","SLG","ISO","HR_pg"],"Star swings":[
 pos={(c,f):i for c,fs in ORDER.items() for i,f in enumerate(fs)}
 M=sorted(M,key=lambda m:pos.get((m[0],m[1]),999))
 
+# direction 2 = closest to a target is best; targets are VicklessFalcon's manual fielding rates (Alex, Dec 9 2026)
+TARGET={"y_bunt":51.9,"x_bunt":5.9,"mfs":4.1}
 rows=[]
 for cat,f,lab,d,fmt in M:
     s=P.set_index("name")[f]; avg=s.mean()
-    rk=s.rank(ascending=(d==-1),method="min") if d!=0 else pd.Series(None,index=s.index)
+    rk=(s-TARGET[f]).abs().rank(method="min") if d==2 else s.rank(ascending=(d==-1),method="min") if d!=0 else pd.Series(None,index=s.index)
     for n,v in s.items():
         rows.append(dict(player=n,category=cat,metric=f,label=lab,value=None if pd.isna(v) else round(float(v),3),league_avg=round(float(avg),3),
-                         rank=None if d==0 or pd.isna(v) else int(rk[n]),of=int(s.notna().sum()),better=("higher" if d==1 else "lower" if d==-1 else "info"),fmt=fmt))
+                         rank=None if d==0 or pd.isna(v) else int(rk[n]),of=int(s.notna().sum()),better=("higher" if d==1 else "lower" if d==-1 else "target" if d==2 else "info"),fmt=fmt,**({"target":TARGET[f]} if f in TARGET else {})))
 R=pd.DataFrame(rows)
 # tiebreak weight for best/worst lists: how closely each measure tracks win % (|Spearman rho| across players)
 _w=R.pivot(index="player",columns="metric",values="value").astype(float)
