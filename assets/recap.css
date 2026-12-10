@@ -50,3 +50,4 @@
 .rw-seg button{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg-muted);cursor:pointer}
 .rw-seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-panel);border-color:var(--color-fg)}
 .rw-note{margin:8px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.4}
+.rw-title.rw-logo{margin:var(--cds-gap-md) 0 var(--cds-gap-md);line-height:0}.rw-logo img{display:block;width:100%;max-width:640px;height:auto}
