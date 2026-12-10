@@ -6,7 +6,7 @@
 <title>All-Star Superstar Baseball League and Streamer Tournament · Two-Season Recap</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
 <link rel="stylesheet" href="assets/theme.css?v=20261208a">
-<link rel="stylesheet" href="assets/recap.css?v=20261210b">
+<link rel="stylesheet" href="assets/recap.css?v=20261210c">
 </head>
 <body>
 <nav class="site-nav"><a class="on" href="index.html">Two-season recap</a><a href="players.html">Player reports</a></nav>
@@ -194,6 +194,21 @@
   <p class="rw-p">League AVG is green when it is .030 or more above the league's overall average and orange when it is .030 or more below. Goomba, Baby Mario, Baby Luigi and Paragoomba have small samples in one or both pools, so read their gaps loosely.</p>
 </section>
 
+<section class="rw-ch" id="greatest">
+  <p class="rw-num">16 · Greatest seasons</p>
+  <h2 class="rw-h">Vswed's season 1 Bowser is the best hitting season in league history, and Phillie's season 1 Boo is the best on the mound</h2>
+  <p class="rw-p">Every player's character is its own season line. When a player rosters the same character twice, the one batting first in the game is Character-1 and the second is Character-2. These lists use the official season 1 and season 2 games only, which is what the awards were voted on. Season 1 was much shorter, about 20–38 games per player against 38–53 in season 2, so seasons are ranked per game the player played: hitting by runs above average per game (wRAA: wOBA against that season's league, times plate appearances), pitching by runs saved per game against the season's league-average runs allowed per nine. To qualify, a season needs 2.5 plate appearances or 1 inning per game the player played, and the player needs 15 games that season.</p>
+  <div class="rw-card rw-tw"><p class="rw-sub">Award winners</p>
+    <table class="rw-table rw-aw"><thead><tr><th>Season</th><th>Mr. Joe MVP</th><th>VicklessFalcon Shy Young</th><th>Shohei Bootani Two-Way Player</th></tr></thead><tbody data-draw="awtable"></tbody></table></div>
+  <div class="rw-card rw-tw"><p class="rw-sub">Top 25 hitting seasons</p><p class="rw-note" style="margin:0 0 8px">🏆 marks a Mr. Joe MVP, VicklessFalcon Shy Young or Shohei Bootani winner.</p>
+    <table class="rw-table"><thead><tr><th>#</th><th>Player</th><th>Character</th><th>Season</th><th class="rw-gs">G</th><th>PA</th><th>AVG</th><th>OBP</th><th>SLG</th><th>OPS</th><th>OPS+</th><th>HR</th><th>RBI</th><th class="rw-gs">Runs above average</th><th>Per game</th></tr></thead><tbody data-draw="greathit"></tbody></table></div>
+  <div class="rw-card rw-tw"><p class="rw-sub">Top 25 pitching seasons</p>
+    <table class="rw-table"><thead><tr><th>#</th><th>Player</th><th>Character</th><th>Season</th><th class="rw-gs">G</th><th>IP</th><th>ERA</th><th>ERA+</th><th>WHIP</th><th>K %</th><th>K</th><th>HR allowed</th><th class="rw-gs">Runs saved</th><th>Per game</th></tr></thead><tbody data-draw="greatpit"></tbody></table></div>
+  <div class="rw-card rw-tw"><p class="rw-sub">Two-way seasons (Shohei Bootani)</p>
+    <table class="rw-table"><thead><tr><th>#</th><th>Player</th><th>Character</th><th>Season</th><th class="rw-gs">G</th><th>PA</th><th>OPS</th><th>OPS+</th><th>HR</th><th class="rw-gs">IP</th><th>ERA</th><th>ERA+</th><th class="rw-gs">Batting runs</th><th>Pitching runs</th><th>Total</th><th>Per game</th></tr></thead><tbody data-draw="greattwo"></tbody></table>
+    <p class="rw-note">A qualified hitter who also threw at least half an inning per game and was above average at both, ranked by batting runs above average plus pitching runs saved, per game. Only 12 seasons qualify, so all are listed, including ones that also make the hitting or pitching top 25.</p></div>
+</section>
+
 <details class="rw-foot" id="notes">
   <summary>How these numbers were made</summary>
   <ul>
@@ -215,9 +230,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
-window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage'].map((id) => [id, `data/${id}.json`]));
+window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage','great_hit','great_pit','great_two','awards'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261210a"></script>
+<script src="assets/recap.js?v=20261210b"></script>
 </body>
 </html>

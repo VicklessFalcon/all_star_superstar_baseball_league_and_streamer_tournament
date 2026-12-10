@@ -35,7 +35,7 @@ window.RW = (function () {
   // character head icons (assets/img/chars); combined colors use the game's default color
   const ICON_DEFAULT = { 'Bro': 'Bro(H)', 'Dry Bones': 'Dry Bones(Gy)', 'Koopa': 'Koopa(G)', 'Magikoopa': 'Magikoopa(B)', 'Noki': 'Noki(B)', 'Paratroopa': 'Paratroopa(R)', 'Pianta': 'Pianta(B)', 'Shy Guy': 'Shy Guy(R)', 'Toad': 'Toad(R)' };
   function charIcon(td, name) {
-    const key = ICON_DEFAULT[name] || name; const img = document.createElement('img');
+    const base = String(name).replace(/-\d$/, ''); const key = ICON_DEFAULT[base] || base; const img = document.createElement('img');
     img.src = 'assets/img/chars/' + key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
     img.alt = ''; img.className = 'rw-ci'; img.width = 21; img.height = 24; img.loading = 'lazy'; img.onerror = () => img.remove();
     td.prepend(img); td.classList.add('rw-cn');
@@ -51,7 +51,7 @@ window.RW = (function () {
     if (sort) rows = rows.slice().sort(sort);
     el.replaceChildren(...rows.map((d) => {
       const tr = document.createElement('tr');
-      cols.forEach((c) => { const td = document.createElement('td'); const v = c.get ? c.get(d) : d[c.k]; td.textContent = v == null ? '—' : (c.f ? c.f(v) : v); if (c.icon && v != null) charIcon(td, v); if (c.cls) td.className = c.cls(d) || ''; tr.appendChild(td); });
+      cols.forEach((c) => { const td = document.createElement('td'); const v = c.get ? c.get(d) : d[c.k]; td.textContent = v == null ? '—' : (c.f ? c.f(v) : v); if (c.icon && v != null) charIcon(td, v); if (c.trophy && d.award) { const t = document.createElement('span'); t.className = 'rw-tro'; t.textContent = ' 🏆'; t.title = d.award; td.appendChild(t); } if (c.cls) td.className = c.cls(d) || ''; tr.appendChild(td); });
       return tr;
     }));
   }
@@ -426,4 +426,21 @@ dash.draw('cctable', (el) => { const pools = dash.data('char_pools'); const lgp 
   { k: 'so_AVG', f: F.avg }, { k: 'so_SLG', f: F.avg }, { k: 'so_HR', f: F.pct },
   { k: 'd_AVG', f: F.signedavg, cls: (d) => (d.d_AVG <= -0.02 ? 'rw-bad' : d.d_AVG >= 0.02 ? 'rw-good' : '') }, { k: 'd_SLG', f: F.signedavg, cls: (d) => (d.d_SLG <= -0.03 ? 'rw-bad' : d.d_SLG >= 0.03 ? 'rw-good' : '') }
 ]); });
+
+// 16 greatest seasons (official S1/S2 games; ranked per game the player played)
+dash.draw('awtable', (el) => {
+  const r = dash.data('awards'); el.replaceChildren(); if (r.status !== 'ok') return;
+  r.data.forEach((d) => {
+    const tr = document.createElement('tr'); const s = document.createElement('td'); s.textContent = d.season; tr.appendChild(s);
+    ['MVP', 'Cy Young', 'Bootani'].forEach((a) => {
+      const td = document.createElement('td'); td.className = 'rw-awc'; const b = document.createElement('b'); b.textContent = d[a] + ' 🏆';
+      const sm = document.createElement('small'); sm.textContent = d[a + '_line']; td.append(b, document.createElement('br'), sm); tr.appendChild(td);
+    });
+    el.appendChild(tr);
+  });
+});
+const who = [{ k: 'rk' }, { k: 'player', trophy: true }, { k: 'label', icon: true }, { k: 'season' }];
+dash.draw('greathit', (el) => table(el, 'great_hit', who.concat([{ k: 'pG' }, { k: 'PA' }, { k: 'AVG', f: F.avg }, { k: 'OBP', f: F.avg }, { k: 'SLG', f: F.avg }, { k: 'OPS', f: F.avg }, { k: 'OPSp', f: (v) => Math.round(v) }, { k: 'hr' }, { k: 'rbi' }, { k: 'wRAA', f: F.s1 }, { k: 'wRAA_g', f: (v) => d3.format('+.2f')(v) }])));
+dash.draw('greatpit', (el) => table(el, 'great_pit', who.concat([{ k: 'pG' }, { k: 'IP', f: (v) => d3.format('.1f')(v) }, { k: 'ERA', f: F.d2 }, { k: 'ERAp', f: (v) => Math.round(v) }, { k: 'WHIP', f: F.d2 }, { k: 'pK', f: (v) => d3.format('.1%')(v) }, { k: 'kp' }, { k: 'hra' }, { k: 'RS', f: F.s1 }, { k: 'RS_g', f: (v) => d3.format('+.2f')(v) }])));
+dash.draw('greattwo', (el) => table(el, 'great_two', who.concat([{ k: 'pG' }, { k: 'PA' }, { k: 'OPS', f: F.avg }, { k: 'OPSp', f: (v) => Math.round(v) }, { k: 'hr' }, { k: 'IP', f: (v) => d3.format('.1f')(v) }, { k: 'ERA', f: F.d2 }, { k: 'ERAp', f: (v) => Math.round(v) }, { k: 'wRAA', f: F.s1 }, { k: 'RS', f: F.s1 }, { k: 'TW', f: F.s1 }, { k: 'TW_g', f: (v) => d3.format('+.2f')(v) }])));
 })();
