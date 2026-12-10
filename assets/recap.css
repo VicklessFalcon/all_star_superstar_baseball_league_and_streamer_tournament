@@ -51,3 +51,4 @@
 .rw-seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-panel);border-color:var(--color-fg)}
 .rw-note{margin:8px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.4}
 .rw-title.rw-logo{margin:var(--cds-gap-md) 0 var(--cds-gap-md);line-height:0}.rw-logo img{display:block;width:100%;max-width:640px;height:auto}
+.rw-ci{width:21px;height:24px;vertical-align:middle;margin-right:8px;object-fit:contain}.rw-cn{white-space:nowrap}

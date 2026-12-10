@@ -32,6 +32,14 @@ window.RW = (function () {
       hide() { t.hidden = true; }
     };
   }
+  // character head icons (assets/img/chars); combined colors use the game's default color
+  const ICON_DEFAULT = { 'Bro': 'Bro(H)', 'Dry Bones': 'Dry Bones(Gy)', 'Koopa': 'Koopa(G)', 'Magikoopa': 'Magikoopa(B)', 'Noki': 'Noki(B)', 'Paratroopa': 'Paratroopa(R)', 'Pianta': 'Pianta(B)', 'Shy Guy': 'Shy Guy(R)', 'Toad': 'Toad(R)' };
+  function charIcon(td, name) {
+    const key = ICON_DEFAULT[name] || name; const img = document.createElement('img');
+    img.src = 'assets/img/chars/' + key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+    img.alt = ''; img.className = 'rw-ci'; img.width = 21; img.height = 24; img.loading = 'lazy'; img.onerror = () => img.remove();
+    td.prepend(img); td.classList.add('rw-cn');
+  }
   function table(el, id, cols, filter, sort) {
     const r = dash.data(id);
     if (r.status !== 'ok') {
@@ -43,7 +51,7 @@ window.RW = (function () {
     if (sort) rows = rows.slice().sort(sort);
     el.replaceChildren(...rows.map((d) => {
       const tr = document.createElement('tr');
-      cols.forEach((c) => { const td = document.createElement('td'); const v = c.get ? c.get(d) : d[c.k]; td.textContent = v == null ? '—' : (c.f ? c.f(v) : v); if (c.cls) td.className = c.cls(d) || ''; tr.appendChild(td); });
+      cols.forEach((c) => { const td = document.createElement('td'); const v = c.get ? c.get(d) : d[c.k]; td.textContent = v == null ? '—' : (c.f ? c.f(v) : v); if (c.icon && v != null) charIcon(td, v); if (c.cls) td.className = c.cls(d) || ''; tr.appendChild(td); });
       return tr;
     }));
   }
@@ -303,7 +311,7 @@ dash.draw('pttable', (el) => table(el, 'pitch_types', [{ k: 'pitch' }, { k: 'n',
 
 
 const wcls = (v) => (v == null ? '' : v >= 0.55 ? 'rw-good' : v <= 0.45 ? 'rw-bad' : '');
-dash.draw('charusage', (el) => table(el, 'char_usage', [{ k: 'char' }, { k: 'appearances', f: F.int }, { k: 'win_pct', f: F.avg, cls: (d) => wcls(d.win_pct) },
+dash.draw('charusage', (el) => table(el, 'char_usage', [{ k: 'char', icon: true }, { k: 'appearances', f: F.int }, { k: 'win_pct', f: F.avg, cls: (d) => wcls(d.win_pct) },
   { k: 'captain', f: F.int }, { get: (d) => (d.captain ? d.captain_wins / d.captain : null), f: F.avg, cls: (d) => (d.captain >= 20 ? wcls(d.captain_wins / d.captain) : '') },
   { k: 'superstar', f: F.int }, { k: 'superstar_pct', f: F.frac, cls: (d) => (d.superstar_pct - 0.034 >= 0.02 ? 'rw-good' : d.superstar_pct - 0.034 <= -0.02 ? 'rw-bad' : '') }],
   null, (a, b) => b.appearances - a.appearances));
@@ -414,7 +422,7 @@ dash.draw('startable', (el) => {
 
 dash.draw('slggap', (el) => diverge(el, 'char_compare', { base: 0, value: (d) => d.d_SLG, text: (d) => F.signedavg(d.d_SLG), aria: 'Slugging gap between league play and competitive Superstars Off for each character', tip: (d) => [d.name, `League SLG ${F.avg(d.lg_SLG)} · Comp ${F.avg(d.so_SLG)}`, `League AVG ${F.avg(d.lg_AVG)} · Comp ${F.avg(d.so_AVG)}`, `HR per AB ${F.pct(d.lg_HR)} vs ${F.pct(d.so_HR)}`, `${F.int(d.lg_AB)} league at-bats`] }));
 dash.draw('cctable', (el) => { const pools = dash.data('char_pools'); const lgp = pools.status === 'ok' ? pools.data.find((p) => p.pool === 'League') : null; table(el, 'char_compare', [
-  { k: 'name' }, { k: 'lg_AVG', f: F.avg, cls: (d) => (!lgp ? '' : d.lg_AVG - lgp.AVG >= 0.03 ? 'rw-good' : d.lg_AVG - lgp.AVG <= -0.03 ? 'rw-bad' : '') }, { k: 'lg_SLG', f: F.avg }, { k: 'lg_HR', f: F.pct },
+  { k: 'name', icon: true }, { k: 'lg_AVG', f: F.avg, cls: (d) => (!lgp ? '' : d.lg_AVG - lgp.AVG >= 0.03 ? 'rw-good' : d.lg_AVG - lgp.AVG <= -0.03 ? 'rw-bad' : '') }, { k: 'lg_SLG', f: F.avg }, { k: 'lg_HR', f: F.pct },
   { k: 'so_AVG', f: F.avg }, { k: 'so_SLG', f: F.avg }, { k: 'so_HR', f: F.pct },
   { k: 'd_AVG', f: F.signedavg, cls: (d) => (d.d_AVG <= -0.02 ? 'rw-bad' : d.d_AVG >= 0.02 ? 'rw-good' : '') }, { k: 'd_SLG', f: F.signedavg, cls: (d) => (d.d_SLG <= -0.03 ? 'rw-bad' : d.d_SLG >= 0.03 ? 'rw-good' : '') }
 ]); });
