@@ -1,29 +1,30 @@
+/* Scoreboard theme: same palette as the Stars Off / Stars On green boards.
+   board green #12382a, deep #0b2419, chalk #f4f1e6, scoreboard yellow #f5c84b, sky #4fb4e8, coral #ff8a6b.
+   Lilita One for headings (Mario-style rounded display), Barlow Condensed for numbers/labels, Barlow for text. */
 :root{
-  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme:dark;
+  --font-anthropic-sans: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-anthropic-serif: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --color-fg:#1f1e1c; --color-fg-muted:#6b6862; --color-panel:#ffffff; --color-bg:#f6f4ef;
-  --color-border-line:#e3e0d8; --color-ok:#1f8a4c; --color-bad:#c2410c;
-  --cds-text-secondary:#6b6862; --cds-surface-popover:#ffffff; --cds-border:#d9d5cc;
-  --cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
-  --cds-chart-axis:#b8b3a8; --cds-chart-grid:#ebe8e1; --cds-chart-reference:#c9c4b8;
+  --font-display: "Lilita One", "Barlow Condensed", sans-serif;
+  --gold:#f5c84b; --gold-deep:#c99a2e; --sky:#4fb4e8; --sky-deep:#2a8fd0; --slat:#174633; --board-edge:#0a1f16; --board-ring:#1d4a37;
+  --color-fg:#f4f1e6; --color-fg-muted:#a9c2b4; --color-panel:#12382a; --color-bg:#0b2419;
+  --color-border-line:#2a5a45; --color-ok:#7be495; --color-bad:#ff8a6b;
+  --cds-text-secondary:#a9c2b4; --cds-surface-popover:#0f3124; --cds-border:#3d6e58;
+  --cds-shadow-popover:0 6px 18px rgba(0,0,0,.45);
+  --cds-chart-axis:#6f9c86; --cds-chart-grid:#1f4d39; --cds-chart-reference:#3d6e58;
   --cds-gap-sm:6px; --cds-gap-md:12px; --cds-gap-lg:18px; --cds-gap-xl:28px;
   --cds-pad-md:12px; --cds-pad-lg:18px; --cds-pad-xl:28px;
-  --cds-font-size-caption:12.5px; --cds-font-size-body:14.5px; --cds-font-size-heading:19px; --cds-font-size-title:26px;
+  --cds-font-size-caption:13px; --cds-font-size-body:15px; --cds-font-size-heading:19px; --cds-font-size-title:26px;
   --cds-font-weight-medium:600; --cds-radius:10px;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --color-fg:#ece9e2; --color-fg-muted:#a29e95; --color-panel:#1f1e1c; --color-bg:#151413;
-    --color-border-line:#33312d; --color-ok:#4ade80; --color-bad:#fb923c;
-    --cds-text-secondary:#a29e95; --cds-surface-popover:#262522; --cds-border:#3b3935;
-    --cds-chart-axis:#5d5a54; --cds-chart-grid:#2c2a27; --cds-chart-reference:#4a4741;
-  }
-}
 html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
-body{padding:0 18px 48px}
-.site-nav{max-width:960px;margin:0 auto;padding:14px 0;display:flex;gap:18px;font-family:var(--font-anthropic-sans);font-size:14px;border-bottom:1px solid var(--color-border-line)}
-.site-nav a{color:var(--color-fg-muted);text-decoration:none}
-.site-nav a.on,.site-nav a:hover{color:var(--color-fg)}
+body{padding:0 18px 48px;background:radial-gradient(1200px 500px at 50% -120px,#174633 0,transparent 70%),var(--color-bg)}
+.site-nav{max-width:960px;margin:0 auto;padding:14px 0;display:flex;gap:22px;font-family:var(--font-anthropic-serif);font-weight:600;font-size:17px;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--color-border-line)}
+.site-nav a{color:var(--color-fg-muted);text-decoration:none;padding-bottom:3px;border-bottom:3px solid transparent}
+.site-nav a.on{color:var(--gold);border-bottom-color:#e4312b}
+.site-nav a:hover{color:var(--color-fg)}
 .dash-skeleton{color:transparent;background:var(--cds-chart-grid);border-radius:4px}
 details summary{cursor:pointer}
-@media print{.site-nav{display:none} body{background:#fff}}
+a{color:var(--sky)}
+::selection{background:var(--gold);color:#0b2419}
+@media print{.site-nav{display:none} html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
