@@ -113,6 +113,7 @@ const { F, status, tip, table, diverge, legend, lines, leagueRow } = window.RW;
 const MODES = [['g_s1', 'S1'], ['g_s2', 'S2'], ['g_spring', 'GPB Spring Training'], ['g_base', 'Base Game + QoL']];
 dash.draw('lgmode', (el) => legend(el, MODES.map((m, i) => [m[1], i])));
 dash.draw('lgre', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
+dash.draw('lgxr', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
 dash.draw('lgtm', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
 dash.draw('lgcw', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
 const rel = (d, lg, k, higherBetter, cut = 2) => { if (!lg || lg[k] == null || d[k] == null) return ''; const diff = d[k] - lg[k]; if (Math.abs(diff) < cut) return ''; return (diff > 0) === higherBetter ? 'rw-good' : 'rw-bad'; };
@@ -177,23 +178,26 @@ dash.draw('games', (el) => {
 dash.draw('wrc', (el) => diverge(el, 'players', { base: 100, value: (d) => d.wRCp, text: (d) => d.wRCp, aria: 'wRC+ by player, centered on the league average of 100', tip: (d) => [d.name, `wRC+ ${d.wRCp}`, `wOBA ${F.avg(d.wOBA)}`, `OPS+ ${d.OPSp}`] }));
 dash.draw('wpa', (el) => diverge(el, 'players', { base: 0, value: (d) => d.WPA, text: (d) => F.s1(d.WPA), aria: 'Total win probability added by player', tip: (d) => [d.name, `Total ${F.s1(d.WPA)} wins`, `Batting ${F.s1(d.WPA_bat)}`, `Pitching ${F.s1(d.WPA_pit)}`] }));
 
-dash.draw('re24', (el) => {
-  const r = status(el, 'players'); if (!r) return;
-  const rows = r.data.slice().sort((a, b) => (b.RE24 + b.RE24_pit) - (a.RE24 + a.RE24_pit));
+// batting and pitching run bars (two per player); used for RE24 and for xRuns
+function runBars(el, id, kb, kp, aria, label) {
+  const r = status(el, id); if (!r) return;
+  const rows = r.data.slice().sort((a, b) => (b[kb] + b[kp]) - (a[kb] + a[kp]));
   const W = el.clientWidth || 600, rowH = 26, lw = 104, pad = 40, H = rows.length * rowH;
-  const all = rows.flatMap((d) => [d.RE24, d.RE24_pit, 0]);
+  const all = rows.flatMap((d) => [d[kb], d[kp], 0]);
   const x = d3.scaleLinear().domain(d3.extent(all)).range([lw + pad, Math.max(lw + pad + 40, W - pad)]);
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Runs added by each player as a batter and as a pitcher');
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', aria);
   const t = tip(el);
   const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
   g.append('text').attr('class', 'rw-lab').attr('x', lw - 6).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
-  [['RE24', 0, 3], ['RE24_pit', 1, 13]].forEach(([k, c, y]) => {
+  [[kb, 0, 3], [kp, 1, 13]].forEach(([k, c, y]) => {
     g.append('rect').attr('y', y).attr('height', 9).attr('x', (d) => Math.min(x(d[k]), x(0))).attr('width', (d) => Math.max(1, Math.abs(x(d[k]) - x(0)))).style('fill', dash.colors[c]);
   });
   svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H).style('stroke', 'var(--cds-chart-axis)');
   g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent')
-    .on('pointermove', (ev, d) => t.show(ev, [d.name, `Batting ${F.signed(d.RE24)} runs`, `Pitching ${F.signed(d.RE24_pit)} runs saved`])).on('pointerleave', () => t.hide());
-});
+    .on('pointermove', (ev, d) => t.show(ev, label(d))).on('pointerleave', () => t.hide());
+}
+dash.draw('re24', (el) => runBars(el, 'players', 'RE24', 'RE24_pit', 'Runs added by each player as a batter and as a pitcher (RE24)', (d) => [d.name, `Batting ${F.signed(d.RE24)} runs`, `Pitching ${F.signed(d.RE24_pit)} runs saved`]));
+dash.draw('xruns', (el) => runBars(el, 'xruns', 'xr_bat', 'xr_pit', 'Linear-weight runs above average by each player as a batter and as a pitcher (xRuns)', (d) => [d.name, `Batting ${F.signed(d.xr_bat)} runs`, `Pitching ${F.signed(d.xr_pit)} runs saved`]));
 
 dash.draw('playstable', (el) => table(el, 'top_plays', [{ k: 'batter' }, { k: 'play' }, { k: 'pitcher' }, { k: 'situation' }, { k: 'wpa_pct', f: (v) => '+' + v + ' pts' }]));
 dash.draw('cbtable', (el) => table(el, 'comebacks', [{ k: 'winner' }, { k: 'loser' }, { k: 'deficit' }, { get: (d) => (d.walkoff ? `${d.score}, walk-off` : d.score) }, { k: 'tag_set' }]));

@@ -60,9 +60,11 @@
   <p class="rw-num">04 · Run value</p>
   <h2 class="rw-h">GrandPooBear is the league's best hitter: <span data-s="players" data-w="name=GrandPooBear" data-f="wRCp"></span> wRC+</h2>
   <p class="rw-p">wOBA weighs each way of reaching base by how many runs it is worth in this league, measured from every base-out situation in the league's own games. Here a home run is worth <b data-s="league" data-f="w_HR" data-t="d2"></b> and a single <b data-s="league" data-f="w_1B" data-t="d2"></b>. wRC+ turns that into a 100-is-average scale like OPS+. On the mound, star0chris saved <b data-s="players" data-w="name=star0chris" data-f="RE24_pit" data-t="signed"></b> runs compared with an average pitcher (RE24), the most in the league, with the highest strikeout rate at <b data-s="players" data-w="name=star0chris" data-f="pKpct" data-t="pct"></b>.</p>
+  <div class="rw-card"><p class="rw-sub">wRC+ (100 = league average)</p><div class="rw-chart" data-draw="wrc"></div></div>
+  <p class="rw-p">There are two ways to count runs. RE24 credits each plate appearance with how much it changed the inning's expected runs, so the situation matters: a grand slam with nobody out is worth about 3.6 runs. xRuns uses the linear weights above instead, so every home run is worth the same no matter who was on base, and every single, walk and out likewise. xRuns measures what a player produced, while RE24 adds when it happened. Both use the league's games with complete play-by-play logs.</p>
   <div class="rw-two">
-    <div class="rw-card"><p class="rw-sub">wRC+ (100 = league average)</p><div class="rw-chart" data-draw="wrc"></div></div>
-    <div class="rw-card"><p class="rw-sub">Runs added: batting and pitching (RE24)</p><p class="rw-legend" data-draw="lgre"></p><div class="rw-chart" data-draw="re24"></div></div>
+    <div class="rw-card"><p class="rw-sub">Runs added: batting and pitching (RE24, situation counts)</p><p class="rw-legend" data-draw="lgre"></p><div class="rw-chart" data-draw="re24"></div></div>
+    <div class="rw-card"><p class="rw-sub">Runs above average: batting and pitching (xRuns, linear weights)</p><p class="rw-legend" data-draw="lgxr"></p><div class="rw-chart" data-draw="xruns"></div></div>
   </div>
 </section>
 
@@ -230,9 +232,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
-window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage','great_hit','great_pit','great_two','awards'].map((id) => [id, `data/${id}.json`]));
+window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage','great_hit','great_pit','great_two','awards','xruns'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261210b"></script>
+<script src="assets/recap.js?v=20261211a"></script>
 </body>
 </html>
