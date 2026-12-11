@@ -59,13 +59,15 @@
 <section class="rw-ch" id="runvalue">
   <p class="rw-num">04 · Run value</p>
   <h2 class="rw-h">GrandPooBear is the league's best hitter: <span data-s="players" data-w="name=GrandPooBear" data-f="wRCp"></span> wRC+</h2>
-  <p class="rw-p">wOBA weighs each way of reaching base by how many runs it is worth in this league, measured from every base-out situation in the league's own games. Here a home run is worth <b data-s="league" data-f="w_HR" data-t="d2"></b> and a single <b data-s="league" data-f="w_1B" data-t="d2"></b>. wRC+ turns that into a 100-is-average scale like OPS+. On the mound, star0chris saved <b data-s="players" data-w="name=star0chris" data-f="RE24_pit" data-t="signed"></b> runs compared with an average pitcher (RE24), the most in the league, with the highest strikeout rate at <b data-s="players" data-w="name=star0chris" data-f="pKpct" data-t="pct"></b>.</p>
+  <p class="rw-p">wOBA weighs each way of reaching base by how many runs it is worth in this league, measured from every base-out situation in the league's own games. Here a home run is worth <b data-s="league" data-f="w_HR" data-t="d2"></b> and a single <b data-s="league" data-f="w_1B" data-t="d2"></b>. wRC+ turns that into a 100-is-average scale like OPS+. On the mound, star0chris saved <b data-s="players" data-w="name=star0chris" data-f="xr_pit" data-t="s1"></b> runs compared with an average pitcher, the most in the league, with the highest strikeout rate at <b data-s="players" data-w="name=star0chris" data-f="pKpct" data-t="pct"></b>.</p>
   <div class="rw-card"><p class="rw-sub">wRC+ (100 = league average)</p><div class="rw-chart" data-draw="wrc"></div></div>
-  <p class="rw-p">There are two ways to count runs. RE24 credits each plate appearance with how much it changed the inning's expected runs, so the situation matters: a grand slam with nobody out is worth about 3.6 runs. xRuns uses the linear weights above instead, so every home run is worth the same no matter who was on base, and every single, walk and out likewise. xRuns measures what a player produced, while RE24 adds when it happened. Both use the league's games with complete play-by-play logs.</p>
-  <div class="rw-two">
-    <div class="rw-card"><p class="rw-sub">Runs added: batting and pitching (RE24, situation counts)</p><p class="rw-legend" data-draw="lgre"></p><div class="rw-chart" data-draw="re24"></div></div>
-    <div class="rw-card"><p class="rw-sub">Runs above average: batting and pitching (xRuns, linear weights)</p><p class="rw-legend" data-draw="lgxr"></p><div class="rw-chart" data-draw="xruns"></div></div>
-  </div>
+  <p class="rw-p">The runs below use those same linear weights (xRuns), so every home run counts the same no matter who was on base, and so does every single, walk and out. They measure what a player produced, not when it happened (that part lives in Clutch). Everything in this section past wRC+ uses the league's games with complete play-by-play logs.</p>
+  <div class="rw-card"><p class="rw-sub">Runs above average: batting and pitching (xRuns)</p><p class="rw-legend" data-draw="lgxr"></p><div class="rw-chart" data-draw="xruns"></div></div>
+  <p class="rw-p">A pitcher's runs saved also include the defense behind them. Expected runs from contact value each ball in play by how it was hit (contact quality, power, angles, hang time and landing spot), using the odds that a ball hit that way becomes an out, single, double, triple or home run anywhere in the league. Walks, hit batters and strikeouts keep their actual value. The gap between actual and expected is what the defense, and some luck, added. Phillie saved <b data-s="players" data-w="name=Phillie" data-f="xr_pit" data-t="s1"></b> runs, but <b data-s="players" data-w="name=Phillie" data-f="def_pit" data-t="s1"></b> of them came from the league's best defense turning balls into outs. star0chris's <b data-s="players" data-w="name=star0chris" data-f="xc_pit" data-t="s1"></b> expected is the best pure pitching in the league. Lightorias pitched better than his results: <b data-s="players" data-w="name=Lightorias" data-f="xc_pit" data-t="s1"></b> expected against <b data-s="players" data-w="name=Lightorias" data-f="xr_pit" data-t="s1"></b> actual.</p>
+  <div class="rw-card"><p class="rw-sub">Pitching: runs saved, actual vs expected from contact</p><p class="rw-legend" data-draw="lgxc"></p><div class="rw-chart" data-draw="xcpit"></div></div>
+  <div class="rw-card rw-tw">
+    <table class="rw-table"><thead><tr><th>Player</th><th>Runs saved (actual)</th><th>Expected from contact</th><th>Defense and luck</th></tr></thead><tbody data-draw="xctable"></tbody></table>
+    <p class="rw-note">The model is trained out of sample on every league ball in play and calls the right result 88% of the time; its predicted mix of outs, singles, doubles, triples and home runs matches the real mix. Defense and luck is green when the fielders added 20+ runs and orange when they cost 20+.</p></div>
 </section>
 
 <section class="rw-ch" id="clutch">
@@ -73,6 +75,8 @@
   <h2 class="rw-h">Win probability added: GrandPooBear <span data-s="players" data-w="name=GrandPooBear" data-f="WPA" data-t="s1"></span> wins</h2>
   <p class="rw-p">Win probability added (WPA) credits every plate appearance with how much it moved the chance of winning, as a batter and as a pitcher. A total of +10 means plays worth about ten extra wins. The single biggest swing: <b data-s="top_plays" data-f="batter" data-t="txt"></b>'s <b data-s="top_plays" data-f="play" data-t="txt"></b> off <b data-s="top_plays" data-f="pitcher" data-t="txt"></b> (<b data-s="top_plays" data-f="situation" data-t="txt"></b>), worth <b data-s="top_plays" data-f="wpa_pct"></b> percentage points of win probability.</p>
   <div class="rw-card"><p class="rw-sub">Total WPA, batting + pitching</p><div class="rw-chart" data-draw="wpa"></div></div>
+  <p class="rw-p">RE24 is the situational version of run value: it credits each plate appearance with how much it changed the inning's expected runs, so a grand slam with nobody out is worth about 3.6 runs while a solo home run is worth one. Subtract xRuns from section 04 and what's left is situational runs, the damage done (or prevented) because of when it happened.</p>
+  <div class="rw-card"><p class="rw-sub">Runs added: batting and pitching (RE24, situation counts)</p><p class="rw-legend" data-draw="lgre"></p><div class="rw-chart" data-draw="re24"></div></div>
   <div class="rw-tiles">
     <div class="rw-tile"><span class="rw-tv" data-s="league" data-f="walkoffs"></span><span class="rw-tl">Walk-offs</span></div>
     <div class="rw-tile"><span class="rw-tv" data-s="comebacks" data-f="deficit"></span><span class="rw-tl">Biggest deficit overcome (runs)</span></div>
@@ -89,7 +93,7 @@
     <table class="rw-table"><thead><tr><th>Winner</th><th>Over</th><th>Final</th><th>Innings</th><th>Lead changes</th><th>Ties</th><th>Excitement</th><th>Mode</th><th>Date</th></tr></thead><tbody data-draw="excitetable"></tbody></table></div>
   <p class="rw-p">Late and close means the final scheduled inning or later with the batting team within a run either way. DGR_Dave (<b data-s="players" data-w="name=DGR_Dave" data-f="LC_OPS" data-t="avg"></b> OPS late and close against <b data-s="players" data-w="name=DGR_Dave" data-f="OPS" data-t="avg"></b> overall) and Phillie (<b data-s="players" data-w="name=Phillie" data-f="LC_OPS" data-t="avg"></b>) get better when it matters. Xwater (<b data-s="players" data-w="name=Xwater" data-f="LC_OPS" data-t="avg"></b>) and Fir (<b data-s="players" data-w="name=Fir" data-f="LC_OPS" data-t="avg"></b>) drop off the most.</p>
   <div class="rw-card rw-tw">
-    <table class="rw-table"><thead><tr><th>Player</th><th>wOBA</th><th>wRC+</th><th>RE24 bat</th><th>RE24 pitch</th><th>WPA bat</th><th>WPA pitch</th><th>Late &amp; close PA</th><th>Late &amp; close OPS</th><th>Walk-offs</th></tr></thead><tbody data-draw="rvtable"></tbody></table>
+    <table class="rw-table"><thead><tr><th>Player</th><th>wOBA</th><th>wRC+</th><th>RE24 bat</th><th>Situational runs bat</th><th>RE24 pitch</th><th>Situational runs pitch</th><th>WPA bat</th><th>WPA pitch</th><th>Late &amp; close PA</th><th>Late &amp; close OPS</th><th>Walk-offs</th></tr></thead><tbody data-draw="rvtable"></tbody></table>
   </div>
 </section>
 
@@ -232,9 +236,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
-window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage','great_hit','great_pit','great_two','awards','xruns'].map((id) => [id, `data/${id}.json`]));
+window.DASH_SOURCES = Object.fromEntries(['players','league','top_plays','comebacks','experience','h2h','characters','timing','pitch_types','positioning','contact_window','depth','eras','char_compare','char_pools','counts','fielding','exciting','pitch_mix','char_usage','great_hit','great_pit','great_two','awards'].map((id) => [id, `data/${id}.json`]));
 </script>
 <script src="assets/dash.js?v=20261208a"></script>
-<script src="assets/recap.js?v=20261211a"></script>
+<script src="assets/recap.js?v=20261211c"></script>
 </body>
 </html>

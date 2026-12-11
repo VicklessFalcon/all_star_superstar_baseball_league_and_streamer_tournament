@@ -114,6 +114,7 @@ const MODES = [['g_s1', 'S1'], ['g_s2', 'S2'], ['g_spring', 'GPB Spring Training
 dash.draw('lgmode', (el) => legend(el, MODES.map((m, i) => [m[1], i])));
 dash.draw('lgre', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
 dash.draw('lgxr', (el) => legend(el, [['Batting', 0], ['Pitching', 1]]));
+dash.draw('lgxc', (el) => legend(el, [['Actual runs saved', 0], ['Expected from contact', 1]]));
 dash.draw('lgtm', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
 dash.draw('lgcw', (el) => legend(el, [['Slap swing', 0], ['Charge swing', 1]]));
 const rel = (d, lg, k, higherBetter, cut = 2) => { if (!lg || lg[k] == null || d[k] == null) return ''; const diff = d[k] - lg[k]; if (Math.abs(diff) < cut) return ''; return (diff > 0) === higherBetter ? 'rw-good' : 'rw-bad'; };
@@ -179,9 +180,9 @@ dash.draw('wrc', (el) => diverge(el, 'players', { base: 100, value: (d) => d.wRC
 dash.draw('wpa', (el) => diverge(el, 'players', { base: 0, value: (d) => d.WPA, text: (d) => F.s1(d.WPA), aria: 'Total win probability added by player', tip: (d) => [d.name, `Total ${F.s1(d.WPA)} wins`, `Batting ${F.s1(d.WPA_bat)}`, `Pitching ${F.s1(d.WPA_pit)}`] }));
 
 // batting and pitching run bars (two per player); used for RE24 and for xRuns
-function runBars(el, id, kb, kp, aria, label) {
+function runBars(el, id, kb, kp, aria, label, sortKey) {
   const r = status(el, id); if (!r) return;
-  const rows = r.data.slice().sort((a, b) => (b[kb] + b[kp]) - (a[kb] + a[kp]));
+  const rows = r.data.slice().sort(sortKey ? (a, b) => b[sortKey] - a[sortKey] : (a, b) => (b[kb] + b[kp]) - (a[kb] + a[kp]));
   const W = el.clientWidth || 600, rowH = 26, lw = 104, pad = 40, H = rows.length * rowH;
   const all = rows.flatMap((d) => [d[kb], d[kp], 0]);
   const x = d3.scaleLinear().domain(d3.extent(all)).range([lw + pad, Math.max(lw + pad + 40, W - pad)]);
@@ -197,12 +198,14 @@ function runBars(el, id, kb, kp, aria, label) {
     .on('pointermove', (ev, d) => t.show(ev, label(d))).on('pointerleave', () => t.hide());
 }
 dash.draw('re24', (el) => runBars(el, 'players', 'RE24', 'RE24_pit', 'Runs added by each player as a batter and as a pitcher (RE24)', (d) => [d.name, `Batting ${F.signed(d.RE24)} runs`, `Pitching ${F.signed(d.RE24_pit)} runs saved`]));
-dash.draw('xruns', (el) => runBars(el, 'xruns', 'xr_bat', 'xr_pit', 'Linear-weight runs above average by each player as a batter and as a pitcher (xRuns)', (d) => [d.name, `Batting ${F.signed(d.xr_bat)} runs`, `Pitching ${F.signed(d.xr_pit)} runs saved`]));
+dash.draw('xruns', (el) => runBars(el, 'players', 'xr_bat', 'xr_pit', 'Linear-weight runs above average by each player as a batter and as a pitcher (xRuns)', (d) => [d.name, `Batting ${F.s1(d.xr_bat)} runs`, `Pitching ${F.s1(d.xr_pit)} runs saved`]));
 
+dash.draw('xcpit', (el) => runBars(el, 'players', 'xr_pit', 'xc_pit', 'Pitching runs saved, actual and expected from contact, by player', (d) => [d.name, `Actual ${F.s1(d.xr_pit)} runs saved`, `Expected from contact ${F.s1(d.xc_pit)}`, `Defense and luck ${F.s1(d.def_pit)}`], 'xc_pit'));
+dash.draw('xctable', (el) => table(el, 'players', [{ k: 'name' }, { k: 'xr_pit', f: F.s1 }, { k: 'xc_pit', f: F.s1 }, { k: 'def_pit', f: F.s1, cls: (d) => (d.def_pit >= 20 ? 'rw-good' : d.def_pit <= -20 ? 'rw-bad' : '') }], null, (a, b) => b.xc_pit - a.xc_pit));
 dash.draw('playstable', (el) => table(el, 'top_plays', [{ k: 'batter' }, { k: 'play' }, { k: 'pitcher' }, { k: 'situation' }, { k: 'wpa_pct', f: (v) => '+' + v + ' pts' }]));
 dash.draw('cbtable', (el) => table(el, 'comebacks', [{ k: 'winner' }, { k: 'loser' }, { k: 'deficit' }, { get: (d) => (d.walkoff ? `${d.score}, walk-off` : d.score) }, { k: 'tag_set' }]));
 dash.draw('rvtable', (el) => table(el, 'players', [
-  { k: 'name' }, { k: 'wOBA', f: F.avg }, { k: 'wRCp', cls: (d) => (d.wRCp >= 105 ? 'rw-good' : d.wRCp <= 95 ? 'rw-bad' : '') }, { k: 'RE24', f: F.signed }, { k: 'RE24_pit', f: F.signed },
+  { k: 'name' }, { k: 'wOBA', f: F.avg }, { k: 'wRCp', cls: (d) => (d.wRCp >= 105 ? 'rw-good' : d.wRCp <= 95 ? 'rw-bad' : '') }, { k: 'RE24', f: F.signed }, { k: 'sit_bat', f: F.s1, cls: (d) => (d.sit_bat >= 20 ? 'rw-good' : d.sit_bat <= -20 ? 'rw-bad' : '') }, { k: 'RE24_pit', f: F.signed }, { k: 'sit_pit', f: F.s1, cls: (d) => (d.sit_pit >= 20 ? 'rw-good' : d.sit_pit <= -20 ? 'rw-bad' : '') },
   { k: 'WPA_bat', f: F.s1 }, { k: 'WPA_pit', f: F.s1 }, { k: 'LC_PA' }, { k: 'LC_OPS', f: F.avg, cls: (d) => (d.LC_OPS - d.OPS >= 0.05 ? 'rw-good' : d.LC_OPS - d.OPS <= -0.1 ? 'rw-bad' : '') }, { k: 'walkoffs' }
 ]));
 
