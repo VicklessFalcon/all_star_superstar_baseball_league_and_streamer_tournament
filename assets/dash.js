@@ -31,7 +31,7 @@ window.dash = (function () {
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(runAll, 150); });
   return {
     data, draw, setParams, params: () => params,
-    colors: ['#f5c84b', '#ff8a6b', '#4fb4e8', '#7be495'],
+    colors: ['#3b82f6', '#e8743b', '#19a979', '#c9a227'],
     onData: (fn) => fn()
   };
 })();
